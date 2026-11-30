@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 799" width="360" height="799" role="img" aria-labelledby="first-run-title first-run-desc">
+<title id="first-run-title">First run of /fix</title>
+<desc id="first-run-desc">You type /fix with a bug description. Prompt hooks on your machine add routing hints. The /fix skill checks git is clean and syncs with origin, reads the project knowledge graph, then sends specialist agents to trace the cause. Before each edit and shell command, guard hooks check it; after it, hooks lint and summarise tests. The result is the root cause, the change and the test result. If the local dashboard is set up, it gets Claude Code&#x27;s OTEL data on 127.0.0.1 port 4319 and reads the session files read-only, and the dashboard on port 3100 shows the session and its cost. Model calls go from Claude Code to your model provider, as they do without the plugin.</desc>
+<style>
+.ad-t{font:600 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
+.ad-s{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#424a53}
+.ad-c{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#0550ae}
+.ad-box{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5}
+.ad-acc{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
+.ad-net{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
+.ad-opt{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5;stroke-dasharray:5 4}
+.ad-bnd{fill:none;stroke:#1a7f37;stroke-width:2;stroke-dasharray:8 5}
+.ad-bl{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1a7f37}
+.ad-ar{stroke:#57606a;stroke-width:1.5;fill:none}
+.ad-ah{fill:#57606a}
+.ad-nl{font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#7d4e00}
+@media (prefers-color-scheme: dark){
+.ad-t{fill:#e6edf3}.ad-s{fill:#c9d1d9}.ad-c{fill:#a5d6ff}
+.ad-box,.ad-opt{fill:#161b22;stroke:#8b949e}
+.ad-acc{fill:#0c2d6b;stroke:#58a6ff}
+.ad-net{fill:#3b2e00;stroke:#d29922}
+.ad-bnd{stroke:#3fb950}.ad-bl{fill:#3fb950}
+.ad-ar{stroke:#8b949e}.ad-ah{fill:#8b949e}.ad-nl{fill:#e3b341}
+}
+</style>
+<rect x="12" y="16" width="336" height="71" rx="8" class="ad-acc"/>
+<text x="24" y="38" class="ad-t" text-anchor="start">You type</text>
+<text x="24" y="56" class="ad-c" text-anchor="start">/fix &quot;add(2, 3) returns -1</text>
+<text x="24" y="74" class="ad-c" text-anchor="start">  instead of 5&quot; --lite</text>
+<path d="M180 87 V106" class="ad-ar"/>
+<path d="M175 105 L180 113 L185 105 Z" class="ad-ah"/>
+<rect x="12" y="113" width="336" height="107" rx="8" class="ad-box"/>
+<text x="24" y="135" class="ad-t" text-anchor="start">Arth Sarathi prompt hooks (local)</text>
+<text x="24" y="153" class="ad-c" text-anchor="start">triage-router.sh</text>
+<text x="24" y="171" class="ad-c" text-anchor="start">intent-classifier.sh</text>
+<text x="24" y="189" class="ad-s" text-anchor="start">Add routing hints to the prompt;</text>
+<text x="24" y="207" class="ad-s" text-anchor="start">no network call</text>
+<path d="M180 220 V239" class="ad-ar"/>
+<path d="M175 238 L180 246 L185 238 Z" class="ad-ah"/>
+<rect x="12" y="246" width="336" height="107" rx="8" class="ad-box"/>
+<text x="24" y="268" class="ad-t" text-anchor="start">/fix skill</text>
+<text x="24" y="286" class="ad-s" text-anchor="start">Checks git is clean, syncs with origin</text>
+<text x="24" y="304" class="ad-s" text-anchor="start">Reads the project knowledge graph</text>
+<text x="24" y="322" class="ad-s" text-anchor="start">Sends agents: pattern-matcher and</text>
+<text x="24" y="340" class="ad-s" text-anchor="start">backward-tracer</text>
+<path d="M180 353 V372" class="ad-ar"/>
+<path d="M175 371 L180 379 L185 371 Z" class="ad-ah"/>
+<rect x="12" y="379" width="336" height="89" rx="8" class="ad-box"/>
+<text x="24" y="401" class="ad-t" text-anchor="start">Guard hooks on every tool call</text>
+<text x="24" y="419" class="ad-c" text-anchor="start">pre-bash-guard.sh  pre-edit-guard.sh</text>
+<text x="24" y="437" class="ad-s" text-anchor="start">Before: can block a dangerous command</text>
+<text x="24" y="455" class="ad-s" text-anchor="start">After: lint, test summary</text>
+<path d="M180 468 V487" class="ad-ar"/>
+<path d="M175 486 L180 494 L185 486 Z" class="ad-ah"/>
+<rect x="12" y="494" width="336" height="53" rx="8" class="ad-acc"/>
+<text x="24" y="516" class="ad-t" text-anchor="start">Result</text>
+<text x="24" y="534" class="ad-s" text-anchor="start">Root cause, the change, the test result</text>
+<path d="M180 547 V566" class="ad-ar"/>
+<path d="M175 565 L180 573 L185 565 Z" class="ad-ah"/>
+<rect x="12" y="573" width="336" height="125" rx="8" class="ad-opt"/>
+<text x="24" y="595" class="ad-t" text-anchor="start">Arth Intelligence: see what it cost</text>
+<text x="24" y="613" class="ad-s" text-anchor="start">Inputs: Claude Code&#x27;s OTEL export to</text>
+<text x="24" y="631" class="ad-c" text-anchor="start">127.0.0.1:4319</text>
+<text x="24" y="649" class="ad-s" text-anchor="start">and the session files, read-only</text>
+<text x="24" y="667" class="ad-s" text-anchor="start">The dashboard shows it at</text>
+<text x="24" y="685" class="ad-c" text-anchor="start">http://127.0.0.1:3100</text>
+<rect x="12" y="712" width="336" height="71" rx="8" class="ad-net"/>
+<text x="24" y="734" class="ad-t" text-anchor="start">Model calls</text>
+<text x="24" y="752" class="ad-s" text-anchor="start">Claude Code talks to your model</text>
+<text x="24" y="770" class="ad-s" text-anchor="start">provider, as it does without the plugin</text>
+</svg>

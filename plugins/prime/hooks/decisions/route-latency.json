@@ -1,0 +1,16 @@
+{
+  "question_id": "route_latency",
+  "version": 1,
+  "type": "score",
+  "instructions": "How much the user is waiting on the answer to this message. Judge who is blocked and for how long, not how much work the request is. A long job someone kicks off and walks away from is low; a one-line question typed mid-task is high.",
+  "criteria": {
+    "low": "Background or batch work - the answer is collected later, nobody is blocked while it runs",
+    "medium": "Ordinary interactive work: a pause of seconds while the model thinks is expected and fine",
+    "high": "The user is waiting on this turn - a lookup, a status check, a short factual answer, or a live incident where every second counts"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.5 },
+  "escape_option": "medium",
+  "target": 0.8,
+  "notes": "R2 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.latency_sensitivity. Not derivable from the shared risk rubric (that rubric scores consequences of a change; this scores who is blocked), so it is its own question. Score convention as the shared rubric: thresholds.act/flag are CONFIDENCE floors; below act the level is not sent and the router's own latency signal decides as today. escape_option medium = the router's default band. Router effect: feeds the latency signal - high means an interactive class is wanted and a miss scores 0; low means every class matches. Outcome label: R3."
+}

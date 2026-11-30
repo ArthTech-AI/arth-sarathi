@@ -1,0 +1,12 @@
+{
+  "name": "deploy-ios",
+  "description": "iOS deploy: TestFlight and App Store release workflow",
+  "version": "1.0.0",
+  "visibility": "pro",
+  "agents": [],
+  "skills": [
+    "skills/deploy-ios"
+  ],
+  "hooks": [],
+  "dependencies": []
+}

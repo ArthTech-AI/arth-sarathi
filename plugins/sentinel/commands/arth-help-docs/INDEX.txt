@@ -1,0 +1,15 @@
+Arth docs bundled for /arth-help. One page per file; the same text as the docs site.
+Docs site: https://getarth.ai/docs/
+Issues (questions the docs do not answer): https://github.com/ArthTech-AI/arth-sarathi/issues
+Teams: Using Arth with a team? See what Pro / Team adds and join the waitlist: https://getarth.ai/pro
+
+file | title | docs-site address | what it covers
+overview.txt | Arth Sarathi | https://getarth.ai/docs/ | Arth Sarathi is a Claude Code plugin of workflow skills, such as /fix, /pr and /qa, that run on your machine with every hook and network host documented.
+install-and-first-fix.txt | Install and first fix | https://getarth.ai/docs/install-and-first-fix.html | Arth Sarathi installed in Claude Code, a small sample project with a real bug, and that bug fixed by /fix, with its tests passing. At the end there is a link to see what the fix cost.
+what-runs-on-your-machine.txt | What runs on your machine | https://getarth.ai/docs/what-runs-on-your-machine.html | Summary: 58 hook entries, no host contacted by default except through tools you already use, 2 opt-outs, every port on 127.0.0.1. Tested on Arth Sarathi 1.0.1.
+arth-decisions-and-privacy.txt | Arth Decisions and privacy | https://getarth.ai/docs/arth-decisions-and-privacy.html | what Arth Decisions does, what each of its modes sends and where, and how to keep everything on your machine. Time: 5 minutes to read.
+arth-intelligence.txt | Arth Intelligence | https://getarth.ai/docs/arth-intelligence.html | Arth Intelligence is a local dashboard on 127.0.0.1 that shows what your Claude Code sessions did and what each one cost.
+run-the-dashboard.txt | Run the dashboard | https://getarth.ai/docs/run-the-dashboard.html | the Arth Intelligence dashboard running on your machine at http://127.0.0.1:3100, with your next Claude Code session and its cost on it. Time: about 5 minutes, most of it the first image download.
+upgrade.txt | Upgrade Arth Sarathi | https://getarth.ai/docs/upgrade.html | the newest version of the plugin and, if you run it, of the dashboard, with your settings and data kept. Time: about 2 minutes.
+uninstall.txt | Uninstall Arth Sarathi | https://getarth.ai/docs/uninstall.html | Arth Sarathi and anything its setup started removed from your machine, with your data kept unless you choose to delete it. Time: about 5 minutes.
+troubleshooting.txt | Troubleshooting | https://getarth.ai/docs/troubleshooting.html | a fix for each step of these pages that can go wrong. Each entry gives what you see, why, and what to do. Time: a minute per entry.

@@ -1,0 +1,24 @@
+{
+  "name": "router",
+  "description": "Arth Router + decision layer: plan/credit-aware routing decisions with cost governance, and the Arth Decisions setup (decisions-setup) behind /arth-setup's decisions product. Setup, operations, and the triage fast path.",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [],
+  "skills": [
+    "skills/router",
+    "skills/router-setup",
+    "skills/routing",
+    "skills/decisions-setup",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "triage-router",
+    "decisions-route-outcome",
+    "intent-classifier"
+  ],
+  "scripts": [
+    "scripts/arth-keys.sh",
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

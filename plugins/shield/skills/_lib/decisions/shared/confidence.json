@@ -1,0 +1,29 @@
+{
+  "question_id": "confidence",
+  "version": 1,
+  "type": "score",
+  "instructions": "How well specified and how familiar the work is: clear requirements with existing test patterns is level 0; vague acceptance criteria, a novel approach or unfamiliar code raise the level. Judge the item and plan text, not the file count.",
+  "criteria": {
+    "clear_requirements": "Clear requirements, existing test patterns",
+    "some_ambiguity": "Some ambiguity, mostly follows codebase patterns",
+    "novel_approach": "Novel approach needed, unclear requirements",
+    "code_not_understood": "Don't understand the existing code well enough"
+  },
+  "state_keys": [
+    "item",
+    "plan_tasks",
+    "spec_edge_cases",
+    "touched_files",
+    "predicted_files",
+    "area_has_tests",
+    "migration_files_present",
+    "auth_or_payment_paths_present"
+  ],
+  "thresholds": {
+    "act": 0.7,
+    "flag": 0.5
+  },
+  "escape_option": "clear_requirements",
+  "target": 0.9,
+  "notes": "Gate ids: implement_mode, autopilot_classify (shared: one file, one question_hash, pooled calibration). Score convention: thresholds.act/flag are CONFIDENCE floors on the answer's `confidence`, never a cut on the raw score; the gate sums the four dimensions' level indexes (0–3) into 0–12 only when every dimension's confidence >= act, else today's path (`auto` / `manual`). Criteria rows are the /autopilot Phase 2 0–3 rubric (skills/autopilot/SKILL.md)."
+}

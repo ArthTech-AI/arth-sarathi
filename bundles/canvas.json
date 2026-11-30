@@ -1,0 +1,24 @@
+{
+  "name": "canvas",
+  "description": "Design-driven development: adversarial design critique + frontend",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/design-studio-think.md",
+    "agents/design-studio-create.md",
+    "agents/design-studio-critique.md",
+    "agents/design-spec-writer.md",
+    "agents/frontend.md"
+  ],
+  "skills": [
+    "skills/planning",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

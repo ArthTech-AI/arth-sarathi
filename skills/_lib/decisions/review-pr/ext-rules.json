@@ -1,0 +1,60 @@
+{
+  "gate": "ext_rules",
+  "design": ".claude/specs/decisions-selectors.md 2.6 (#567) / Decision (i); docs/proposals/decisions-qa-integration.md §10.2 Extension-pack rules; decisions-guard.md §11",
+  "state_contract": {
+    "rule_id": "string",
+    "rule_text": "the pack's **Rule** paragraph",
+    "remediation": "the pack's **Verification** block",
+    "applies_to_globs": "string[] (empty → every hunk)",
+    "matching_hunks": "string[] `path\\n@@…` hunks of matching files (<=10, <=60 lines each)"
+  },
+  "bands": "one request per rule (`--index N`, cap 30). rule_applicable_to_this_diff <= flag → `na`; diff_violates_rule >= act → `applies violates <p>`; else `applies ok`. ADVISORY hints for code-reviewer Section 0 only — never blocks or changes a verdict in Phase 2. Waived rules are excluded by the emitter before the ask.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "rule_applicable_to_this_diff",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`matching_hunks` contain the kind of code `rule_text` governs (the resource, endpoint, store, header or dependency it names), so the rule can be satisfied or violated by this diff at all.",
+      "criteria": {},
+      "examples": {
+        "true": "a rule about API input validation and hunks adding a new POST handler",
+        "false": "a rule about database encryption and hunks that only change CSS"
+      },
+      "state_keys": [
+        "rule_id",
+        "rule_text",
+        "applies_to_globs",
+        "matching_hunks"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: ext_rules. <= flag → `na` (code-reviewer marks N/A on its own anyway)."
+    },
+    {
+      "question_id": "diff_violates_rule",
+      "version": 1,
+      "type": "noul",
+      "instructions": "A `+` line in `matching_hunks` does what `rule_text` forbids or omits what it requires, per the `remediation` checks.",
+      "criteria": {},
+      "examples": {
+        "true": "a new endpoint that reads `request.json[\"id\"]` with no validation under an input-validation rule",
+        "false": "the new handler validates with a schema before use"
+      },
+      "state_keys": [
+        "rule_text",
+        "remediation",
+        "matching_hunks"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: ext_rules. >= act → `applies violates <p>` hint. Outcome: whether Section 0 itself cited the violation."
+    }
+  ]
+}

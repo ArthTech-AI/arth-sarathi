@@ -1,0 +1,15 @@
+{
+  "name": "staging-qa-watcher",
+  "description": "Run /qa staging automatically when a staging deploy completes successfully",
+  "trigger": "webhook",
+  "endpoint": "/webhooks/deploy-status",
+
+  "SECURITY": "Configure a webhook secret on your deploy platform. Set webhook_secret here — the Monitor runtime validates the signature before invoking /qa. Without this, any actor with the endpoint URL can trigger QA runs at will.",
+  "webhook_secret": "${DEPLOY_WEBHOOK_SECRET}",
+
+  "SETUP": "Adapt $.environment and $.status to your deploy platform's payload schema. If your platform doesn't include an environment field, add a separate Monitor endpoint per environment instead of a shared filter. To prevent concurrent QA runs from rapid re-deploys, add 'cooldown_minutes: 5' to this config.",
+  "filter": "$.environment == 'staging' AND ($.status == 'SUCCESS' OR $.status == 'DEPLOYED' OR $.status == 'READY')",
+
+  "skill": "qa",
+  "args": "staging"
+}

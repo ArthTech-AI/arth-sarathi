@@ -1,0 +1,49 @@
+# verified: 2026-09-19 — from SDK source, NOT a live call: base URL + POST /v1/systemone
+#   (typesafe-sdk-python constants.py / client.ts), `jev-latest` default alias and
+#   `jev-1.13.0` as the answered version (cloudflare-docs catalog example responses),
+#   $0.042/M input + free output (OpenAPI `Usage.output_tokens` description, cloudflare
+#   catalog pricing block), 32k context (cloudflare catalog `context_length`; direct-API
+#   figure unverified). Gateway paths from vercel/ai gateway-evaluation-model.ts and the
+#   cloudflare-docs code snippets. Provenance notes are kept privately.
+# kind: decision ⇒ excluded from eval arms, model-policy arms, proxy config and the
+#   router catalog exactly like kind: harness (decisions-guard.md §0). Spend is recorded per
+#   decision row by skills/_lib/decisions.sh; `provider-registry.sh cost typesafe-jev --record`
+#   writes the same ~/.arthai/costs ledger for ad-hoc estimates.
+# wire: native ⇒ the wrapper speaks each backend's own framing and normalises every
+#   answer to the direct shape before validation/logging (decisions-guard.md §4). Backends
+#   do NOT share a wire format — never point an openai/anthropic client at these URLs.
+name: typesafe-jev
+kind: decision
+wire: native
+hosting: api
+endpoint: https://api.typesafe.ai/v1/systemone   # direct — the primary backend
+auth_env: TYPESAFE_API_KEY
+backends:                                          # selected by decisions-setup from the keys present
+  direct:
+    role: primary
+    endpoint: https://api.typesafe.ai/v1/systemone
+    auth_env: TYPESAFE_API_KEY
+    model: jev-latest                              # versioned ids (jev-1.13.0) accepted for pinning
+  cloudflare:
+    role: outage_fallback                          # transient route-around only (skill context, one hop)
+    endpoint: https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/ai/run
+    auth_env: [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]
+    model: typesafe/jev                            # single alias, no version pinning
+  vercel:
+    role: optional                                 # offered only when AI_GATEWAY_API_KEY exists
+    endpoint: https://ai-gateway.vercel.sh/v4/ai/evaluation-model
+    auth_env: AI_GATEWAY_API_KEY
+    model: typesafe-ai/jev                         # verify: `latest` alias resolves to typesafe/jev-1.13
+models:
+  jev-latest:                                      # minimal entry: validate() requires models; tier_hint omitted (not a lane)
+    model_id_dated: jev-1.13.0                     # the `model` value answered when jev-latest is requested
+    context_window: 32000                          # state + longest single question; verify for the direct API
+    pricing:
+      input: 0.042                                 # USD per 1M input tokens
+      output: 0.0                                  # "Output tokens are currently free of charge."
+      cache_read: 0.0                              # no cache tier exists
+    supports:                                      # honest: a decision model, not a chat model
+      tool_use: false
+      prompt_caching: false
+      streaming: false
+      system_prompt: false

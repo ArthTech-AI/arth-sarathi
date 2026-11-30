@@ -1,0 +1,15 @@
+{
+  "$schema": "../.claude/qa-config.schema.json",
+  "viewports": [[1280, 800], [768, 1024], [375, 812]],
+  "pages": ["/", "/login", "/dashboard"],
+  "diffThreshold": 0.05,
+  "networkMockPatterns": ["https://api.stripe.com/*", "https://api.stytch.com/*"],
+  "iosAppBundle": "build/Release-iphonesimulator/Shop.app",
+  "iosSimulatorUDID": "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+  "iosScreens": [
+    { "name": "home", "taps": [] },
+    { "name": "interview-detail", "taps": [[187, 420]] },
+    { "name": "report", "taps": [[187, 620]] }
+  ],
+  "authMode": "env"
+}

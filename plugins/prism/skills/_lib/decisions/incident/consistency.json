@@ -1,0 +1,33 @@
+{
+  "gate": "incident_consistency",
+  "design": ".claude/specs/decisions-selectors.md 2.7 (#568); decisions-guard.md §11; skills/incident/SKILL.md Phase 3c",
+  "state_contract": {
+    "evidence": "Phase 2 gathered evidence (logs, health, recent deploys, test output)",
+    "routed": "{severity, type} the Phase 1 classification"
+  },
+  "bands": ">= act (0.85) → `consistent <p>`: enforce skips the Phase 3b challenge; else `challenge` (today's mode-selection table runs). Shadow never skips.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "routing_consistent_with_evidence",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The gathered `evidence` supports `routed.severity` and `routed.type`: the failing component, the environment and the blast radius in the evidence match the classification, with nothing pointing at a different type or a higher severity.",
+      "criteria": {},
+      "examples": {
+        "true": "routed infrastructure/critical and the evidence shows the production health check failing since the last deploy",
+        "false": "routed ci_failure but the evidence shows production 5xx errors and a healthy CI run"
+      },
+      "state_keys": [
+        "evidence",
+        "routed"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.6
+      },
+      "target": 0.9,
+      "notes": "Gate id: incident_consistency. Outcome: `--routing-held true|false` (whether the route held through resolution)."
+    }
+  ]
+}

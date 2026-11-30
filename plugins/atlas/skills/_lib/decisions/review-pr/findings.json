@@ -1,0 +1,100 @@
+{
+  "gate": "pr_findings",
+  "design": ".claude/specs/decisions-selectors.md 2.5 R4 / Decision (f); docs/proposals/decisions-qa-integration.md §10.2 Finding triage; decisions-guard.md §11",
+  "state_contract": {
+    "finding": "{id, severity_claimed, axis, file, line, risk, fix, ext_rule}",
+    "hunk_context": "<=50 diff lines around the finding's line",
+    "other_findings": "[{id, file, line, risk}] the rest of the deduplicated array"
+  },
+  "bands": "one request per finding (`--index N`, cap 20 → beyond it every index is fallback). severity at >= act differing from severity_claimed → `disagree:<level>`, else `agree`; trailing ` duplicate:<k>` (closest other finding by text), ` pre_existing`, ` vague`. Flags only: the reviewer's label is never rewritten.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "severity",
+      "version": 1,
+      "type": "score",
+      "instructions": "How severe this finding really is for the PR, judged from `finding.risk`, `finding.fix` and `hunk_context`: none for style or a non-issue; low for a cosmetic or unlikely defect; medium for a real bug with limited impact; high for a correctness, data or security defect a reviewer would block on; critical for data loss, auth bypass or an outage.",
+      "criteria": {
+        "none": "style, preference or not actually a defect",
+        "low": "cosmetic or unlikely to matter in practice",
+        "medium": "a real defect with limited blast radius",
+        "high": "a correctness, data or security defect worth blocking the merge on",
+        "critical": "data loss, auth bypass, secrets exposure or an outage"
+      },
+      "state_keys": [
+        "finding",
+        "hunk_context"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "none",
+      "target": 0.9,
+      "notes": "Gate id: pr_findings. Disagreement with severity_claimed is FLAGGED in the Step 4 table only. act/flag are confidence floors. Outcome: null pending manual audit (G6 precedent)."
+    },
+    {
+      "question_id": "is_specific_and_actionable",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`finding.risk` names a concrete location and mechanism and `finding.fix` says what to change, so an engineer could act without re-investigating.",
+      "criteria": {},
+      "examples": {
+        "true": "`compute_refund() rounds half-even (line 42); use ROUND_HALF_UP`",
+        "false": "`the pricing code may have rounding issues`"
+      },
+      "state_keys": [
+        "finding",
+        "hunk_context"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_findings. <= flag appends ` vague`."
+    },
+    {
+      "question_id": "duplicate_of_finding_k",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Some entry in `other_findings` describes the same defect as `finding` (same mechanism at the same or an adjacent location), so reporting both would double-count.",
+      "criteria": {},
+      "examples": {
+        "true": "finding F1 and F3 both say the ledger write is skipped in the early-return branch",
+        "false": "the other findings concern different files and mechanisms"
+      },
+      "state_keys": [
+        "finding",
+        "other_findings"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_findings. >= act appends ` duplicate:<id>` where id is the closest other finding by text."
+    },
+    {
+      "question_id": "pre_existing_not_introduced_by_diff",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The defect in `finding` lives in code the diff did not change: `hunk_context` shows the flagged line as context (unchanged) or the finding's file is absent from the diff.",
+      "criteria": {},
+      "examples": {
+        "true": "the flagged line appears as an unchanged context line and no `+` line touches it",
+        "false": "the flagged line is a `+` line added by this diff"
+      },
+      "state_keys": [
+        "finding",
+        "hunk_context"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_findings. >= act appends ` pre_existing`."
+    }
+  ]
+}

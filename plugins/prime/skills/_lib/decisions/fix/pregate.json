@@ -1,0 +1,33 @@
+{
+  "gate": "fix_pregate",
+  "design": ".claude/specs/decisions-selectors.md 2.3 / Resolution 11; decisions-guard.md §11; skills/fix/SKILL.md Step 4b.1",
+  "state_contract": {
+    "diff": "the fix diff (head-trimmed)",
+    "causation_chain": "Step 1.4 chain text"
+  },
+  "bands": "ADVISORY ONLY: one printed line beside the binary pre-gate. >= act → `upstream <p>`; <= flag → `symptom_only <p>`; between → `uncertain`. Never changes PASS/FAIL.",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "diff_modifies_code_upstream_of_symptom",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The `diff` changes code at or above the root-cause link of `causation_chain` (where the wrong value or state originates), not only at the line where the symptom surfaces.",
+      "criteria": {},
+      "examples": {
+        "true": "chain says `rounding in compute_refund() → wrong total in the API` and the diff edits compute_refund()",
+        "false": "the diff only clamps the value in the API serializer while the chain names compute_refund() as the origin"
+      },
+      "state_keys": [
+        "diff",
+        "causation_chain"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.8,
+      "notes": "Gate id: fix_pregate. Advisory in every mode; printed as `PRE-GATE (decisions): upstream_of_symptom <p>`."
+    }
+  ]
+}

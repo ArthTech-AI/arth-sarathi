@@ -1,0 +1,32 @@
+# verified: 2026-08-16 — Fireworks live catalog (/v1/models) + docs.fireworks.ai/serverless/pricing (Standard tier).
+# Fireworks-hosted GLM model. Same family as glm.yml (Z.ai first-party API) —
+# "same model, two hostings = two provider files". Catalog lists glm-5p2 only
+# (no 4.x SKU remains); no dated snapshot id is published.
+name: glm-fireworks
+kind: model-provider
+wire: openai-compatible
+hosting: api
+endpoint: https://api.fireworks.ai/inference/v1
+auth_env: FIREWORKS_API_KEY         # NAME only — value lives in ~/.arthai/.env (600)
+anthropic_wire:                     # verified live 2026-09-19 — the wire Claude Code (and arth-proxy) uses.
+  messages_url: https://api.fireworks.ai/inference/v1/messages   # /v1/messages and /inference/anthropic/v1/messages are 404
+  auth_header: x-api-key            # Authorization: Bearer is accepted too
+  strip_fields:
+    - safeguards                    # HTTP 400 "Extra inputs are not permitted, field: 'safeguards'" (claude-cli 2.1.278)
+    - metadata                      # accepted, but carries the Anthropic account_uuid + device_id — a third party has no use for it
+  count_tokens: false               # POST …/messages/count_tokens → 404; Claude Code falls back to an estimate
+models:
+  accounts/fireworks/models/glm-5p2:
+    model_id_dated: TBD-verify      # no dated variant in the Fireworks catalog
+    tier_hint: execution
+    context_window: 1048576         # catalog context_length (live /v1/models)
+    pricing:                        # USD/1M, Standard serverless tier
+      input: 1.40
+      output: 4.40
+      cache_read: 0.14              # Fireworks' documented cached-input price
+    supports:
+      tool_use: true                # catalog supports_tools: true — confirmed by probe
+      prompt_caching: false         # not verified as an explicit API feature — see
+                                    # deepseek-fireworks.yml note
+      streaming: true
+      system_prompt: true

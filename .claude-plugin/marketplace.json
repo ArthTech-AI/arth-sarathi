@@ -1,0 +1,69 @@
+{
+  "name": "arth-sarathi",
+  "owner": {
+    "name": "Arth AI"
+  },
+  "version": "1.0.0",
+  "plugins": [
+    {
+      "name": "atlas",
+      "source": "./plugins/atlas",
+      "description": "Research + knowledge: topic wikis, deep explore, codebase search"
+    },
+    {
+      "name": "canvas",
+      "source": "./plugins/canvas",
+      "description": "Design-driven development: adversarial design critique + frontend"
+    },
+    {
+      "name": "compass",
+      "source": "./plugins/compass",
+      "description": "Product strategy: PM, GTM, user research, content strategy"
+    },
+    {
+      "name": "cruise",
+      "source": "./plugins/cruise",
+      "description": "Autonomous orchestration: /goal (single objective, fast) and /autopilot (backlog, rigorous). Requires forge+scalpel+sentinel."
+    },
+    {
+      "name": "forge",
+      "source": "./plugins/forge",
+      "description": "Full development workflow: plan, build, test, ship"
+    },
+    {
+      "name": "prime",
+      "source": "./plugins/prime",
+      "description": "Everything: all agents, skills, and hooks in one plugin"
+    },
+    {
+      "name": "prism",
+      "source": "./plugins/prism",
+      "description": "Deep QA: multi-agent testing, baseline tracking, incident analysis"
+    },
+    {
+      "name": "router",
+      "source": "./plugins/router",
+      "description": "Arth Router + decision layer: plan/credit-aware routing decisions with cost governance, and the Arth Decisions setup (decisions-setup) behind /arth-setup's decisions product. Setup, operations, and the triage fast path."
+    },
+    {
+      "name": "scalpel",
+      "source": "./plugins/scalpel",
+      "description": "Surgical bug fixing: targeted fixes, CI repair, issue triage"
+    },
+    {
+      "name": "sentinel",
+      "source": "./plugins/sentinel",
+      "description": "Operations and reliability: SRE, incidents, deploy monitoring"
+    },
+    {
+      "name": "shield",
+      "source": "./plugins/shield",
+      "description": "Safety guardrails: bash guards, edit protection, session bootstrap, opt-in compliance extensions"
+    },
+    {
+      "name": "spark",
+      "source": "./plugins/spark",
+      "description": "Project setup and onboarding: calibrate, scan, bootstrap"
+    }
+  ]
+}

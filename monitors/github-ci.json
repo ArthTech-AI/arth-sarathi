@@ -1,0 +1,17 @@
+{
+  "name": "github-ci-failure-watcher",
+  "description": "Wake /ci-fix agent when GitHub Actions fails on any non-default branch — auto-remediation loop",
+  "trigger": "webhook",
+  "endpoint": "/webhooks/github",
+
+  "SECURITY": "Always configure a webhook secret on GitHub (Repo Settings → Webhooks → Secret). The Monitor runtime validates the X-Hub-Signature-256 header automatically when webhook_secret is set.",
+  "webhook_secret": "${GITHUB_WEBHOOK_SECRET}",
+
+  "SETUP": "Replace 'main' in the filter with your repo's default branch if different (e.g., 'master', 'trunk'). The filter excludes the default branch so auto-commits from /ci-fix never land directly there. Adapt $.workflow_run.head_branch and $.workflow_run.conclusion to match your CI system's event payload schema.",
+  "filter": "$.action == 'completed' AND $.workflow_run.conclusion == 'failure' AND $.workflow_run.head_branch != 'main'",
+
+  "LOOP_GUARD": "To prevent infinite loops when CI remains broken across multiple Monitor-triggered sessions, /ci-fix persists attempt counts in .claude/monitors/.ci-fix-state.json keyed by branch name. After 3 failed attempts on the same branch, the watcher suspends itself and sends a Discord alert rather than spawning a 4th agent.",
+
+  "skill": "ci-fix",
+  "args": "ci {{$.workflow_run.head_branch}}"
+}

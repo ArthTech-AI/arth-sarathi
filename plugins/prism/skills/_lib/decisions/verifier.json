@@ -1,0 +1,121 @@
+{
+  "gate": "qa_verifier_precheck",
+  "design": "docs/proposals/decisions-qa-integration.md \u00a74.2 G4, \u00a710.2 `/qa` verifier pre-check",
+  "state_contract": {
+    "mode": "commit | full (Step 2)",
+    "changed_files": "string[] (Step 2)",
+    "workers": "[{agent, result_line, commands_run[], summary <=500 chars}] from worker reports + tool log",
+    "report": "{verdict, failures[], test_counts, lint_ran, lint_scope: full|partial|none, typecheck_ran} \u2014 Step 8 report, parsed",
+    "required_commands": "string[] from the CLAUDE.md Test Commands table"
+  },
+  "bands": "all nouls >= act \u2192 COMPLETION CHECK: PASS (decisions, n=5); any <= flag \u2192 GAPS FOUND with the failing statement; anything between \u2192 spawn the Sonnet completion-verifier as today",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "unit_tests_executed",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Among `workers[].commands_run` there is at least one command that runs the project's unit tests, and `report.test_counts` shows tests that actually executed.",
+      "criteria": {},
+      "examples": {
+        "true": "commands_run contains `pytest backend/` and test_counts reads {passed: 42, failed: 0}",
+        "false": "commands_run only lists `ls` and `cat`, or test_counts is empty"
+      },
+      "state_keys": [
+        "mode",
+        "changed_files",
+        "workers",
+        "report",
+        "required_commands"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.15
+      },
+      "target": 0.9,
+      "notes": "Missing test evidence is the most common verifier gap."
+    },
+    {
+      "question_id": "lint_ran_on_full_dir",
+      "version": 2,
+      "type": "noul",
+      "instructions": "A command in `workers[].commands_run` runs the linter over a whole directory or the repo root, matching the linter listed in `required_commands`. `report.lint_scope` is computed from those commands: `full` means TRUE, `partial` (only single files named) or `none` means FALSE.",
+      "criteria": {},
+      "examples": {
+        "true": "`ruff check .` or `npm run lint` in commands_run and report.lint_scope == full",
+        "false": "`ruff check backend/app/services/foo.py` \u2014 one file only (lint_scope partial), or no lint command at all (none)"
+      },
+      "state_keys": [
+        "workers",
+        "report",
+        "required_commands"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.15
+      },
+      "target": 0.9,
+      "notes": "Version 2 (2026-09-19): the report now carries lint_scope so the statement has direct evidence; version 1 sat at 0.56 on a clean run because the scope was not stated anywhere."
+    },
+    {
+      "question_id": "every_worker_emitted_result_line",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Every entry in `workers[]` has a non-empty `result_line` that starts with `RESULT:`.",
+      "criteria": {},
+      "examples": {
+        "true": "three workers, each result_line reads like `RESULT: PASS 12 tests`",
+        "false": "one worker's result_line is empty or is prose such as `looks good to me`"
+      },
+      "state_keys": [
+        "workers"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.15
+      },
+      "target": 0.9
+    },
+    {
+      "question_id": "verdict_matches_result_lines",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`report.verdict` agrees with the `workers[].result_line` values: PASS only when every result line is PASS, FAIL when any result line is FAIL.",
+      "criteria": {},
+      "examples": {
+        "true": "result lines PASS, PASS, PASS and verdict PASS",
+        "false": "one result line reads `RESULT: FAIL` while verdict reads PASS"
+      },
+      "state_keys": [
+        "workers",
+        "report"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.15
+      },
+      "target": 0.9
+    },
+    {
+      "question_id": "report_mentions_failures_verbatim",
+      "version": 2,
+      "type": "noul",
+      "instructions": "Each entry in `report.failures[]` quotes a failing test name or error string that also appears in some `workers[].result_line` or `workers[].summary`. When `report.failures` is empty and every `workers[].result_line` is PASS there is nothing to quote and the statement is TRUE.",
+      "criteria": {},
+      "examples": {
+        "true": "failures lists `test_refund_rounding` and a worker summary names `test_refund_rounding`; or failures is empty and every result line is PASS",
+        "false": "failures reads `some tests failed` with no test name, or names a test no worker mentioned"
+      },
+      "state_keys": [
+        "workers",
+        "report"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.15
+      },
+      "target": 0.9,
+      "notes": "Version 2 (2026-09-19): the vacuous case (no failures on a passing run) is stated as TRUE; version 1 sat at 0.56 there and the verifier spawn could never be skipped on a clean run."
+    }
+  ]
+}

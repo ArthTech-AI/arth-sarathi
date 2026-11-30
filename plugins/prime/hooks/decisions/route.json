@@ -1,0 +1,28 @@
+{
+  "question_id": "route",
+  "version": 2,
+  "type": "choice",
+  "instructions": "Which toolkit route does the user's message call for? Judge the request's shape, not its vocabulary: 'create a PR' is pr-creation, 'create a feature' is feature-planning; 'implement the plan' is implementation, 'plan a feature' is feature-planning; 'research X' is research, 'find file X' is codebase-search. Pick none for chat, questions or follow-ups; uncertain when two routes tie.",
+  "criteria": {
+    "incident": "Something is broken right now in production or for users: outage, crash, data loss, breach, 'the site is down', 'users can't log in'. Not a bug on a dev branch.",
+    "ci-fix": "A CI/CD pipeline, build or check is red: 'CI is failing', 'the build broke on main', 'actions are red'. Not a test failing locally.",
+    "bug-fix": "Fix or debug wrong behaviour in code: 'fix the login bug', 'why does #123 crash', 'the form returns the wrong total'. Not a live production outage.",
+    "pr-creation": "Ship the current work as a pull request: 'create a PR', 'open a pr for this', 'ready to merge'. Not 'create a feature' and not reviewing a PR.",
+    "feature-planning": "Plan new work before code exists: 'plan a feature', 'create a new dashboard', 'we need an export endpoint', 'design a billing system'. Not executing an existing plan.",
+    "implementation": "Execute a plan that already exists: 'implement the plan', 'build from the plan', 'go ahead and code it', 'ready to build'. Not 'plan a feature'.",
+    "qa-testing": "Run or validate tests and quality: 'run the tests', 'does this work', 'make sure everything passes', 'qa this'. Not reviewing code for quality.",
+    "code-review": "Review code or a PR: 'review my PR', 'look over these changes', 'give feedback on the diff'. Not fixing the code and not creating the PR.",
+    "research": "Learn about a domain, market, competitor, vendor or topic outside this codebase: 'research X', 'what is the competitive landscape for X', 'compare vendors for payments', 'deep dive on OAuth providers'. Not 'find file X'.",
+    "sre-ops": "Infrastructure, deployment and health: 'deploy to staging', 'check prod health', 'show the logs', 'is staging up'. Not restarting a local dev server.",
+    "restart": "Local dev process control: 'restart the server', 'stop the backend', 'kill whatever is on port 3000'. Not deploying.",
+    "codebase-search": "Find or explain something in this codebase: 'find file X', 'where is the auth middleware', 'how does the payment flow work'. Not 'research X'.",
+    "code-change": "A targeted edit that needs no plan: 'change the button colour', 'add a field to the user model', 'refactor this function'. Not a bug fix and not a new feature.",
+    "architecture": "A design decision or trade-off: 'how should we structure the services', 'monolith or microservices', 'which pattern for event handling'. Not implementing it.",
+    "none": "No toolkit route applies: conversation, acknowledgement, a general question, a follow-up on work in progress, or an explicit slash command.",
+    "uncertain": "Two or more routes fit about equally and the message does not resolve which."
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.8, "flag": 0.5 },
+  "escape_option": "uncertain",
+  "notes": "Option set (14 routes) credited to feat/decisions-routing (2026-09-18); none/uncertain added per decisions-guard §5. Thresholds are shadow-period defaults (the branch used a single 0.7); refit from logged rows with `decisions.sh stats route` per decisions-guard §7. hooks/triage-router.sh maps each option to routing text via route_text; the regex ladder's variant keys (incident-prod, incident-perf, bug-fix-issue, frontend, backend, ...) are canonicalised before being passed as --old-decision. Shared with intent-classifier (#584)."
+}

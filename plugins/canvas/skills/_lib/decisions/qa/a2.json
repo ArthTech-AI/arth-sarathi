@@ -1,0 +1,21 @@
+{
+  "gate": "a2",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 G5; .claude/specs/decisions-gates.md 1.6 (A2 auto-escalation)",
+  "state_contract": {
+    "verifier_output": "the completion-verifier's report text (verdict line plus the gap descriptions)"
+  },
+  "bands": "gap_is_domain_logic >= act → escalate (boxed prompt, spawn qa-domain unless --commit-strict); below act → no escalation, today's no-keyword-match outcome. Single cutoff by design: the middle band's today's-path is the same action as clear.",
+  "target": 0.8,
+  "question_id": "gap_is_domain_logic",
+  "version": 1,
+  "type": "noul",
+  "instructions": "A gap described in `verifier_output` is about domain logic: a wrong or missing business rule, state transition, enum or status handling, invariant or constraint of the product, rather than missing tests, lint, docs or process steps.",
+  "criteria": {},
+  "examples": {
+    "true": "gap reads `orders can move from cancelled back to paid; the state machine has no guard`",
+    "false": "gap reads `ruff was only run on one file` or `no unit tests were executed for the new module`"
+  },
+  "state_keys": ["verifier_output"],
+  "thresholds": { "act": 0.6, "flag": 0.4 },
+  "notes": "Gate id: a2. Replaces the keyword list (state machine, domain, business rule, enum, status, invariant, constraint) which stays as the shadow-mode old_decision. Outcome: whether qa-domain confirmed a real domain-logic gap."
+}

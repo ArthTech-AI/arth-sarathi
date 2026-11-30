@@ -1,0 +1,50 @@
+{
+  "gate": "implement_delegation",
+  "design": "study day 1 (2026-09-19): the same /implement run cost 3.7x when the orchestrator coded inline for 71 turns instead of handing the work to a worker; that choice had no gate. decisions-guard.md \u00a711",
+  "state_contract": {
+    "plan_tasks": "string[]",
+    "touched_files": "[{path, kind}]",
+    "layers": "string[] from the plan's `layers` field or the Agent Selection inference (frontend, backend)",
+    "area_has_tests": "bool",
+    "task_count": "int",
+    "file_count": "int",
+    "source_file_count": "int (kind == source)"
+  },
+  "bands": "choice confidence >= act \u2192 `<choice> <conf>` and Step 5 spawns that shape (inline: no implementation worker, the orchestrator edits; single: ONE implementation worker for the dominant layer, no separate qa worker; team: today's per-layer workers + qa); below act or uncertain \u2192 `auto` (today's Agent Selection table). Red-team mode (Step 1b) is untouched by this gate.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "delegation",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How this plan's implementation should be staffed to finish correctly at the lowest cost. inline: the orchestrator edits alone (trivial, at most 2 source files, one layer, no new module). single: one worker for the dominant layer (bounded, one layer, tests or several edits in one module). team: per-layer workers plus QA (spans layers, shared contract, or 5+ tasks).",
+      "criteria": {
+        "inline": "trivial, at most 2 source files, no new module, one layer",
+        "single": "bounded, one layer, needs tests or several edits in one module",
+        "team": "spans layers or 5+ tasks or needs a shared contract",
+        "uncertain": "too little signal to tell"
+      },
+      "examples": {
+        "inline": "plan_tasks: [`mask the recipient in three log lines`], touched_files: one service file + its test",
+        "single": "plan_tasks: 3 backend tasks touching one service and its tests, layers: [backend]",
+        "team": "layers: [frontend, backend], a task reads `expose POST /reports/{id}/regenerate and wire the button`"
+      },
+      "state_keys": [
+        "plan_tasks",
+        "touched_files",
+        "layers",
+        "area_has_tests",
+        "task_count",
+        "file_count",
+        "source_file_count"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: implement_delegation. Outcome: `outcome implement_delegation --ids \u2026 --completion PASS|GAPS|INCONCLUSIVE` after Step 6d \u2014 the chosen shape was right when completion verification passed."
+    }
+  ]
+}

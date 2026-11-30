@@ -1,0 +1,463 @@
+{
+  "sync-agents": {
+    "script": "sync-agents.sh",
+    "entries": [
+      {
+        "event": "SessionStart",
+        "matcher": "",
+        "timeout": 30,
+        "command_override": "bash -c 'export HOME=$(eval echo ~$(id -un)); [ -x \"$HOME/.claude-agents/hooks/sync-agents.sh\" ] && \"$HOME/.claude-agents/hooks/sync-agents.sh\" || true'"
+      }
+    ]
+  },
+  "triage-router": {
+    "script": "triage-router.sh",
+    "entries": [
+      {
+        "event": "UserPromptSubmit",
+        "matcher": "",
+        "timeout": 5
+      }
+    ]
+  },
+  "decisions-route-outcome": {
+    "script": "decisions-route-outcome.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Skill",
+        "timeout": 5
+      }
+    ]
+  },
+  "intent-classifier": {
+    "script": "intent-classifier.sh",
+    "entries": [
+      {
+        "event": "UserPromptSubmit",
+        "matcher": "",
+        "timeout": 3
+      }
+    ]
+  },
+  "session-bootstrap": {
+    "script": "session-bootstrap.sh",
+    "entries": [
+      {
+        "event": "SessionStart",
+        "matcher": "",
+        "timeout": 15
+      }
+    ]
+  },
+  "pre-bash-guard": {
+    "script": "pre-bash-guard.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "pre-task-context": {
+    "script": "pre-task-context.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Task",
+        "timeout": 5
+      }
+    ]
+  },
+  "pre-edit-guard": {
+    "script": "pre-edit-guard.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Edit",
+        "timeout": 5
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "Write",
+        "timeout": 5
+      }
+    ]
+  },
+  "constraint-gate": {
+    "script": "constraint-gate.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Edit",
+        "timeout": 5
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "Write",
+        "timeout": 5
+      }
+    ]
+  },
+  "post-test-summary": {
+    "script": "post-test-summary.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      },
+      {
+        "event": "PostToolUseFailure",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "post-edit-lint": {
+    "script": "post-edit-lint.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit",
+        "timeout": 10
+      }
+    ]
+  },
+  "post-html-render": {
+    "script": "post-html-render.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Write",
+        "timeout": 10
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit",
+        "timeout": 10
+      }
+    ]
+  },
+  "post-deploy-health": {
+    "script": "post-deploy-health.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 15
+      }
+    ]
+  },
+  "post-diff-test-compare": {
+    "script": "post-diff-test-compare.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 10
+      }
+    ]
+  },
+  "post-git-state": {
+    "script": "post-git-state.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "post-merge-cleanup": {
+    "script": "post-merge-cleanup.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "session-end": {
+    "script": "session-end.sh",
+    "entries": [
+      {
+        "event": "SessionEnd",
+        "matcher": "",
+        "timeout": 15
+      }
+    ]
+  },
+  "session-summary": {
+    "script": "session-summary.sh",
+    "entries": [
+      {
+        "event": "SessionEnd",
+        "matcher": "",
+        "timeout": 15
+      }
+    ]
+  },
+  "ensure-client-dir": {
+    "script": "ensure-client-dir.sh",
+    "entries": [
+      {
+        "event": "SessionStart",
+        "matcher": "",
+        "timeout": 5
+      }
+    ]
+  },
+  "check-deliverable": {
+    "script": "check-deliverable.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "pre-server-port-guard": {
+    "script": "pre-server-port-guard.sh",
+    "entries": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "post-config-change-restart-reminder": {
+    "script": "post-config-change-restart-reminder.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit",
+        "timeout": 5
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Write",
+        "timeout": 5
+      }
+    ]
+  },
+  "post-server-crash-watch": {
+    "script": "post-server-crash-watch.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 15
+      }
+    ]
+  },
+  "project-setup": {
+    "script": "project-setup.sh",
+    "entries": [
+      {
+        "event": "SessionStart",
+        "matcher": "",
+        "timeout": 10
+      },
+      {
+        "event": "UserPromptSubmit",
+        "matcher": "",
+        "timeout": 5
+      }
+    ]
+  },
+  "escalation-guard": {
+    "script": "escalation-guard.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Bash",
+        "timeout": 5
+      },
+      {
+        "event": "PostToolUseFailure",
+        "matcher": "Bash",
+        "timeout": 5
+      }
+    ]
+  },
+  "otel-telemetry": {
+    "script": "otel-telemetry.sh",
+    "entries": [
+      {
+        "event": "SessionStart",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "SessionEnd",
+        "matcher": "",
+        "timeout": 5
+      },
+      {
+        "event": "UserPromptSubmit",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "SubagentStart",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "SubagentStop",
+        "matcher": "",
+        "timeout": 5
+      },
+      {
+        "event": "TaskCreated",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "TaskCompleted",
+        "matcher": "",
+        "timeout": 3
+      },
+      {
+        "event": "Stop",
+        "matcher": "",
+        "timeout": 3
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PostToolUseFailure",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PermissionRequest",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "StopFailure",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PreCompact",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PostCompact",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "InstructionsLoaded",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "TeammateIdle",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "Notification",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "CwdChanged",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "WorktreeCreate",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "WorktreeRemove",
+        "matcher": "",
+        "timeout": 2
+      },
+      {
+        "event": "PermissionDenied",
+        "matcher": "",
+        "timeout": 2
+      }
+    ]
+  },
+  "pre-pr-docs-check": {
+    "script": "pre-pr-docs-check.sh",
+    "entries": [
+      {
+        "event": "UserPromptSubmit",
+        "matcher": "/pr",
+        "timeout": 5
+      }
+    ]
+  },
+  "spec-drift-check": {
+    "script": "spec-drift-check.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit",
+        "timeout": 3
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Write",
+        "timeout": 3
+      }
+    ]
+  },
+  "kb-diagram-refresh": {
+    "script": "kb-diagram-refresh.sh",
+    "entries": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Edit",
+        "timeout": 3
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Write",
+        "timeout": 3
+      }
+    ]
+  },
+  "goal-auto-continue": {
+    "script": "goal-auto-continue.sh",
+    "entries": [
+      {
+        "event": "Stop",
+        "matcher": "",
+        "timeout": 5
+      }
+    ]
+  },
+  "autopilot-auto-continue": {
+    "script": "autopilot-auto-continue.sh",
+    "entries": [
+      {
+        "event": "Stop",
+        "matcher": "",
+        "timeout": 5
+      }
+    ]
+  }
+}

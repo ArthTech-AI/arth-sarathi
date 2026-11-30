@@ -1,0 +1,107 @@
+{
+  "schema": 2,
+  "runtimes": [
+    {
+      "name": "lmstudio",
+      "endpoint": "http://127.0.0.1:1234",
+      "status": "ready",
+      "cause": null,
+      "engine_version": "example-engine-1.2.3",
+      "wire": "chat-logprobs",
+      "models": [
+        {
+          "id": "example-27b-instruct",
+          "quant": "Q4_K_M",
+          "loaded": true,
+          "loaded_context": 16384,
+          "ram_gb": 17.5,
+          "floor": "meets",
+          "floor_reason": "fits in RAM minus 12 GB; context holds trim plus prompt; measured warm 2100 ms",
+          "warm_ms": 2100,
+          "cold_ms": 9400,
+          "reasoning_model": false,
+          "recommended": true
+        },
+        {
+          "id": "example-70b-instruct",
+          "quant": "Q4_K_M",
+          "loaded": false,
+          "loaded_context": null,
+          "ram_gb": 41.0,
+          "floor": "below",
+          "floor_reason": "needs 41.0 GB; the floor is RAM minus 12 GB = 36 GB",
+          "warm_ms": null,
+          "cold_ms": null,
+          "reasoning_model": false,
+          "recommended": false
+        },
+        {
+          "id": "example-30b-thinker",
+          "quant": "Q4_K_M",
+          "loaded": false,
+          "loaded_context": null,
+          "ram_gb": 19.0,
+          "floor": "below",
+          "floor_reason": "reasoning model: its first token is not an answer code",
+          "warm_ms": null,
+          "cold_ms": null,
+          "reasoning_model": true,
+          "recommended": false
+        },
+        {
+          "id": "example-7b-coder",
+          "quant": "Q8_0",
+          "loaded": false,
+          "loaded_context": null,
+          "ram_gb": 8.1,
+          "floor": "unmeasured",
+          "floor_reason": "fits in RAM minus 12 GB; no test call run yet",
+          "warm_ms": null,
+          "cold_ms": null,
+          "reasoning_model": false,
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "name": "ollama",
+      "endpoint": "http://127.0.0.1:11434",
+      "status": "not_responding",
+      "cause": "no answer from 127.0.0.1:11434 within 3 s",
+      "engine_version": null,
+      "wire": null,
+      "models": []
+    }
+  ],
+  "hardware": {
+    "ram_gb": 48,
+    "floor_ram_gb": 36,
+    "budget_ms": 3000,
+    "skill_budget_ms": 3000,
+    "skill_total_ms": 10000
+  },
+  "locks": [
+    {
+      "gate": "fix_review",
+      "question_id": "first_review_found_blocking_issue",
+      "backend": "local",
+      "model_id": "example-27b-instruct",
+      "status": "shadow_only",
+      "labelled": 0,
+      "target": 0.9,
+      "reason": "no lock ships yet; runs in shadow"
+    },
+    {
+      "gate": "pr_triage",
+      "question_id": "pr_type",
+      "backend": "local",
+      "model_id": "example-27b-instruct",
+      "status": "shadow_only",
+      "labelled": 0,
+      "target": 0.9,
+      "reason": "no lock ships yet; runs in shadow"
+    }
+  ],
+  "ship_bar": "shadow_only",
+  "switch_resets_locks": true
+}

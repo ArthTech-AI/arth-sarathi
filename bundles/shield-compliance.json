@@ -1,0 +1,16 @@
+{
+  "name": "shield-compliance",
+  "description": "Compliance extension packs for shield: SOC 2 and HIPAA",
+  "version": "1.0.0",
+  "visibility": "pro",
+  "agents": [],
+  "skills": [],
+  "hooks": [],
+  "extensions": [
+    "compliance/soc2",
+    "compliance/hipaa"
+  ],
+  "dependencies": [
+    "shield"
+  ]
+}

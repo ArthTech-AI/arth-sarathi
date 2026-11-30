@@ -1,0 +1,29 @@
+{
+  "question_id": "reversibility",
+  "version": 1,
+  "type": "score",
+  "instructions": "How hard undoing the change would be once merged. Pure code → simple revert; data written in a new shape → migration or manual fix; deletes, backfills or external side effects → data loss possible.",
+  "criteria": {
+    "simple_revert": "Simple git revert",
+    "revert_plus_cleanup": "Revert + minor cleanup",
+    "needs_migration_to_undo": "Needs migration or manual data fix to undo",
+    "data_loss_possible": "Data loss possible, can't fully undo"
+  },
+  "state_keys": [
+    "item",
+    "plan_tasks",
+    "spec_edge_cases",
+    "touched_files",
+    "predicted_files",
+    "area_has_tests",
+    "migration_files_present",
+    "auth_or_payment_paths_present"
+  ],
+  "thresholds": {
+    "act": 0.7,
+    "flag": 0.5
+  },
+  "escape_option": "simple_revert",
+  "target": 0.9,
+  "notes": "Gate ids: implement_mode, autopilot_classify (shared: one file, one question_hash, pooled calibration). Score convention: thresholds.act/flag are CONFIDENCE floors on the answer's `confidence`, never a cut on the raw score; the gate sums the four dimensions' level indexes (0–3) into 0–12 only when every dimension's confidence >= act, else today's path (`auto` / `manual`). Criteria rows are the /autopilot Phase 2 0–3 rubric (skills/autopilot/SKILL.md)."
+}

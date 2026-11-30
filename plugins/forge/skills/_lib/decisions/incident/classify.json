@@ -1,0 +1,66 @@
+{
+  "gate": "incident_classify",
+  "design": ".claude/specs/decisions-selectors.md 2.7 (#568) / Decision (h); decisions-guard.md §11; skills/incident/SKILL.md Phase 1",
+  "state_contract": {
+    "description": "the user's incident description",
+    "error_output": "pasted error/log tail (<=150 lines)",
+    "environment": "production | staging | local | ''"
+  },
+  "bands": "both choices at >= act and neither uncertain → `<severity> <type> <conf>` replaces the keyword tables' pick; anything else → `table` (today's keyword tables). CRITICAL never prompts, whichever classifier resolved it.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "severity",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How urgent this incident is. Production down, crashes, data loss or a breach are critical; degraded or slow production or a broken staging is high; a failing test, error or regression is medium; flaky, cosmetic or warning-level noise is low.",
+      "criteria": {
+        "critical": "production down, crash, data loss or security breach — act immediately",
+        "high": "degraded, slow, errors rising, staging broken — act within minutes",
+        "medium": "failing, broken, error or regression — investigate then act",
+        "low": "flaky, intermittent, warning, minor or cosmetic",
+        "uncertain": "the description does not say enough"
+      },
+      "state_keys": [
+        "description",
+        "error_output",
+        "environment"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: incident_classify. Outcome: `--final-severity` after triage."
+    },
+    {
+      "question_id": "type",
+      "version": 1,
+      "type": "choice",
+      "instructions": "What kind of incident this is, which decides the route: CI/pipeline/lint/test failures; deploy/health/outage infrastructure; a code bug; performance; local restart/hung processes; database/migration/schema data issues; auth/login/permission problems.",
+      "criteria": {
+        "ci_failure": "CI, pipeline, build, lint or test run failing → /ci-fix",
+        "infrastructure": "deploy, health, outage, 5xx in production or staging → /sre debug",
+        "code_bug": "wrong behaviour, regression, issue # → /fix",
+        "performance": "slow, timeout, latency, memory, CPU → /sre debug (perf)",
+        "local_ops": "restart, hung, frozen, local process → /restart",
+        "data_issue": "database, migration, schema, data corruption → /sre debug (data)",
+        "auth_issue": "auth, login, permission, 401/403 → diagnose infra vs code first",
+        "uncertain": "two or more types fit equally or none does"
+      },
+      "state_keys": [
+        "description",
+        "error_output",
+        "environment"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: incident_classify. Outcome: `--final-type` after triage."
+    }
+  ]
+}

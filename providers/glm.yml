@@ -1,0 +1,37 @@
+# verified: 2026-08-16 — endpoint + env-var names cross-checked against this repo:
+#   skills/router/SKILL.md:83-85, hooks/triage-router.sh:258
+name: glm
+kind: model-provider
+wire: anthropic-compatible
+hosting: api
+endpoint: https://api.z.ai/api/anthropic
+endpoint_env: GLM_BASE_URL          # NAME only — existing override convention
+auth_env: GLM_API_KEY
+platform_id: zhipu-api              # pins the router `platform:` value documented at skills/router/SKILL.md:78
+models:
+  glm-4.6:
+    model_id_dated: TBD-verify      # verify
+    tier_hint: execution
+    context_window: 200000          # verify
+    pricing:                        # verify
+      input: 0.60
+      output: 2.20
+      cache_read: 0.11
+    supports:
+      tool_use: true
+      prompt_caching: true          # verify
+      streaming: true
+      system_prompt: true
+  glm-4.5:
+    model_id_dated: TBD-verify      # verify
+    tier_hint: execution
+    context_window: 128000          # verify
+    pricing:                        # verify
+      input: 0.60
+      output: 2.20
+      cache_read: 0.11
+    supports:
+      tool_use: true
+      prompt_caching: true          # verify
+      streaming: true
+      system_prompt: true

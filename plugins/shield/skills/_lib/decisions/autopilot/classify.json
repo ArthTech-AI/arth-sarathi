@@ -1,0 +1,65 @@
+{
+  "gate": "autopilot_classify",
+  "design": ".claude/specs/decisions-selectors.md 2.2 (#563); decisions-guard.md §11; skills/autopilot/SKILL.md Phase 2 CLASSIFY",
+  "state_contract": {
+    "item": "{title, body, acceptance_criteria[]}",
+    "plan_tasks": "string[]",
+    "predicted_files": "[{path, kind}]",
+    "area_has_tests": "bool",
+    "migration_files_present": "bool",
+    "auth_or_payment_paths_present": "bool"
+  },
+  "bands": "see ../shared/risk-rubric.json. The three nouls here are printed on a third stdout line `overrides={…}` (true when >= act) and feed the unchanged escalation triggers; they never suppress a hard-coded override. Never prompts.",
+  "target": 0.9,
+  "questions": [
+    "../shared/blast-radius.json",
+    "../shared/reversibility.json",
+    "../shared/confidence.json",
+    "../shared/domain-sensitivity.json",
+    "../shared/requires-migration.json",
+    {
+      "question_id": "touches_auth_or_payment_webhook",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The item or its predicted files change auth middleware or a payment webhook handler (Stripe, PayPal, billing callbacks). Ordinary feature logic that only calls an auth helper does not count.",
+      "criteria": {},
+      "examples": {
+        "true": "predicted_files has `backend/app/auth/middleware.py` or `backend/app/webhooks/stripe.py`",
+        "false": "a docs-only item, or a component that reads the current user from context"
+      },
+      "state_keys": [
+        "item",
+        "plan_tasks",
+        "predicted_files",
+        "auth_or_payment_paths_present"
+      ],
+      "thresholds": {
+        "act": 0.7,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: autopilot_classify. Today's `touches auth middleware or payment webhooks → minimum Level 3` trigger; printed on `overrides=`."
+    },
+    {
+      "question_id": "requirements_vague",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The item gives no acceptance criteria and no reproduction steps, or its body leaves what `done` means open (`improve`, `clean up`, `make it better` with nothing measurable).",
+      "criteria": {},
+      "examples": {
+        "true": "body reads `the dashboard feels slow, make it better` with acceptance_criteria empty",
+        "false": "acceptance_criteria lists `GET /orders returns 200 within 300 ms for 1000 rows`"
+      },
+      "state_keys": [
+        "item",
+        "plan_tasks"
+      ],
+      "thresholds": {
+        "act": 0.7,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: autopilot_classify. Today's `issue requirements are vague → STOP, ask for clarification` trigger; printed on `overrides=`."
+    }
+  ]
+}

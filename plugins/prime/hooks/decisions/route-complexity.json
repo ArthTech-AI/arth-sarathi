@@ -1,0 +1,16 @@
+{
+  "question_id": "route_complexity",
+  "version": 1,
+  "type": "score",
+  "instructions": "How much work the user's message asks for, judged from the message alone: how many steps, how much of the codebase it spans and how well specified it is. Judge the work requested, not the length of the message. A question or lookup is low however large its subject is.",
+  "criteria": {
+    "low": "One step in 1 isolated file, or a lookup; clear requirements, existing test patterns",
+    "medium": "Several steps within 1 feature area; some ambiguity, mostly follows codebase patterns",
+    "high": "Many files, services or phases, end-to-end work, or a design with open trade-offs; novel approach needed, unclear requirements"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.5 },
+  "escape_option": "medium",
+  "target": 0.8,
+  "notes": "R1 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.complexity (drives effort and the quality need). Level rows reuse the shared rubric's wording (skills/_lib/decisions/shared/blast-radius.json scope rows, confidence.json specification rows) collapsed to the router's three bands. Score convention as the shared rubric: thresholds.act/flag are CONFIDENCE floors; below act the level is not sent. escape_option medium = the router's default band. Old value: the router's structural complexity, recorded router-side (RouteResponse.classification.classifier_complexity). Outcome label: none yet - R3 (the router's /outcome report: success, escalated)."
+}

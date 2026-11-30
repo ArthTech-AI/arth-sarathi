@@ -1,0 +1,83 @@
+# CLAUDE.md — {{PROJECT_NAME}}
+
+<!-- Created by the claude-agents toolkit. Fill in the sections below, or run /scan to fill them from the code. -->
+
+## Project Overview
+
+{{PROJECT_NAME}} is a {{DESCRIPTION}}.
+
+## Tech Stack
+
+- **Frontend**: <!-- TODO: e.g., React, TypeScript -->
+- **Backend**: <!-- TODO: e.g., Python, PostgreSQL -->
+- **Auth**: <!-- TODO -->
+- **Deploy**: <!-- TODO -->
+
+## Project Structure
+
+```
+{{PROJECT_NAME}}/
+└── ...            <!-- TODO: main directories -->
+```
+
+## Key Architecture
+
+<!-- TODO: Describe your auth flow, API patterns, database schema, etc. -->
+
+## Local Dev Services
+
+<!-- TODO: Auto-populated by /scan or fill manually -->
+
+| Service | Port | Directory | Start Command |
+|---------|------|-----------|---------------|
+| <!-- TODO --> | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+
+## Test Commands
+
+<!-- TODO: Auto-populated by /scan or fill manually -->
+
+| What | Command | Directory |
+|------|---------|-----------|
+| Tests | <!-- TODO --> | <!-- TODO --> |
+| Lint | <!-- TODO --> | <!-- TODO --> |
+| Type check | <!-- TODO --> | <!-- TODO --> |
+
+## Infrastructure
+
+<!-- TODO: Auto-populated by /scan or fill manually -->
+
+| Platform | Service | Domain |
+|----------|---------|--------|
+| <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+
+Health endpoints: <!-- TODO: e.g., /health -->
+
+## Environments
+
+<!-- TODO: Auto-populated by /scan environments or /calibrate -->
+
+| Name | Type | URL | Health | Deploy | Branch |
+|------|------|-----|--------|--------|--------|
+| local | development | <!-- TODO --> | <!-- TODO --> | manual | — |
+
+## Domain
+
+<!-- TODO: Auto-populated by /scan or fill manually -->
+<!-- Describe what this app does, its core entities, and business rules. -->
+
+## Running Locally
+
+```bash
+# TODO: Add your local development commands
+```
+
+## Critical Rules
+
+<!-- TODO: Add project-specific rules, e.g.: -->
+- Never push to the default branch directly; open a pull request
+- Keep secrets out of git
+
+## Project-Specific Agents and Skills
+
+- Agents: add regular files to `.claude/agents/`.
+- Skills: add regular directories to `.claude/skills/`.

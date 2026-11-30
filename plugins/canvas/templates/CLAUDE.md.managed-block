@@ -1,0 +1,31 @@
+## Toolkit
+
+This project uses the claude-agents toolkit: skills, agents and hooks for
+common engineering workflows. Use them when a task matches one; work
+directly for quick lookups and small edits.
+
+| Task | Skill |
+|------|-------|
+| Fix a bug, with root cause and a regression test | `/fix` |
+| Write requirements for a feature | `/planning` |
+| Build a feature from a plan | `/implement` |
+| Run checks before a commit | `/qa`, `/precheck` |
+| Open a pull request | `/pr` |
+| Review a pull request | `/review-pr` |
+| Fill in this file from the code | `/scan` |
+| Learn this project and configure the toolkit | `/calibrate` |
+| Set up local telemetry and options | `/arth-setup` |
+
+### Project knowledge
+
+After `/calibrate`, the toolkit keeps what it learns about this project in
+the repository:
+
+- `.claude/project-profile.md`: architecture, conventions and testing style.
+  Read it before writing code.
+- `.claude/knowledge/shared/`: conventions, domain rules, vocabulary and
+  patterns. Read the relevant file before a change, and add to it when you
+  learn something new.
+
+Memory (the knowledge base above) and model routing are built in. They need
+no extra service.

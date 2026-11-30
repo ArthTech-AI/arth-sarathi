@@ -1,0 +1,119 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {"type": "grafana", "uid": "-- Grafana --"},
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Skill invocation summary — frequency, duration, agent cost-tier breakdown.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "description": "How many times each skill was invoked.",
+      "fieldConfig": {"defaults": {"custom": {}}, "overrides": []},
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "query": "{ resource.service.name=\"claude-agents\" && span.skill.name=~\".+\" } | by(span.skill.name) | count_over_time()",
+        "queryType": "traceql"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "query": "{ resource.service.name=\"claude-agents\" && span.skill.name=~\".+\" } | by(span.skill.name) | count_over_time()",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Skill invocations (count by skill.name)",
+      "type": "barchart"
+    },
+    {
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "description": "Skill turn duration (session.response span duration when skill.name is present).",
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []},
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {
+        "query": "{ resource.service.name=\"claude-agents\" && span.skill.duration_ms=~\".+\" }",
+        "queryType": "traceql"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "query": "{ resource.service.name=\"claude-agents\" && span.skill.duration_ms=~\".+\" }",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Skill duration (skill.duration_ms attribute)",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "description": "Sub-agent invocations grouped by cost tier (haiku/sonnet/opus).",
+      "fieldConfig": {"defaults": {"custom": {}}, "overrides": []},
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 10},
+      "id": 3,
+      "options": {
+        "query": "{ resource.service.name=\"claude-agents\" && span.agent.cost_tier=~\".+\" } | by(span.agent.cost_tier)",
+        "queryType": "traceql"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "query": "{ resource.service.name=\"claude-agents\" && span.agent.cost_tier=~\".+\" } | by(span.agent.cost_tier)",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Sub-agent invocations by cost tier",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "tempo", "uid": "tempo"},
+      "description": "Phase markers emitted by hooks/otel-phase-marker.sh — explicit checkpoints inside a skill.",
+      "fieldConfig": {"defaults": {"custom": {}}, "overrides": []},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 20},
+      "id": 4,
+      "options": {
+        "query": "{ resource.service.name=\"claude-agents\" && span.event.type=\"PhaseMarker\" }",
+        "queryType": "traceql"
+      },
+      "targets": [
+        {
+          "datasource": {"type": "tempo", "uid": "tempo"},
+          "query": "{ resource.service.name=\"claude-agents\" && span.event.type=\"PhaseMarker\" }",
+          "queryType": "traceql",
+          "refId": "A"
+        }
+      ],
+      "title": "Phase markers (event.type=PhaseMarker)",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["claude-agents", "skills"],
+  "templating": {"list": []},
+  "time": {"from": "now-24h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "claude-agents — Skills & Cost",
+  "uid": "claude-agents-skills",
+  "version": 1,
+  "weekStart": ""
+}

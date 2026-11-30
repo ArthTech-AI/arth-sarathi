@@ -1,0 +1,214 @@
+# portable.manifest — Source of truth for symlink-managed files
+#
+# Format: TYPE PATH
+# Lines starting with # are comments
+# Paths are relative to this repo root
+#
+# TYPE can be: agent, skill, skill-dir, hook, railway-skill-dir, cowork-skill-dir, script
+#
+# agent            → symlinked to .claude/agents/<filename>
+# skill            → symlinked to .claude/skills/<filename>
+# skill-dir        → symlinked to .claude/skills/<dirname>/
+# hook             → symlinked to .claude/hooks/<filename>
+# railway-skill-dir → symlinked to .claude/skills/<dirname>/ (only with --railway)
+# cowork-skill-dir  → compiled into plugin cowork-skills/<dirname>/ (plugin-only, not symlinked)
+# script           → user-run helper under scripts/; lives in place at ~/.claude-agents/scripts/ (symlink install)
+#                    and is compiled into plugin scripts/ for every bundle whose "scripts" field lists it (never symlinked)
+
+# Portable agents (38)
+agent agents/architect.md
+agent agents/code-reviewer.md
+agent agents/completion-verifier.md
+agent agents/design-spec-writer.md
+agent agents/design-studio-create.md
+agent agents/design-studio-critique.md
+agent agents/design-studio-think.md
+agent agents/explore-light.md
+agent agents/frontend.md
+agent agents/gtm-expert.md
+agent agents/ops.md
+agent agents/product-manager.md
+agent agents/python-backend.md
+agent agents/qa-baseline-updater.md
+agent agents/qa-challenger.md
+agent agents/qa-domain.md
+agent agents/qa-e2e.md
+agent agents/qa-e2e-gen.md
+agent agents/qa-ios.md
+agent agents/qa-visual.md
+agent agents/qa-test-promoter.md
+agent agents/qa.md
+agent agents/setup.md
+agent agents/sre.md
+agent agents/stakeholder-reporter.md
+agent agents/meeting-prep.md
+agent agents/content-strategist.md
+agent agents/user-researcher.md
+agent agents/competitive-analyst.md
+agent agents/ai-consultant.md
+agent agents/troubleshooter.md
+agent agents/performance.md
+agent agents/calibrate-scanner.md
+agent agents/calibrate-evaluator.md
+agent agents/calibrate-profiler.md
+agent agents/calibrate-installer.md
+agent agents/calibrate-knowledge.md
+agent agents/calibrate-best-practices.md
+
+# Portable skills (68)
+skill skills/explore.md
+skill-dir skills/autopilot
+skill-dir skills/goal
+skill-dir skills/deploy
+skill-dir skills/ship
+skill-dir skills/ci-fix
+skill-dir skills/docs
+skill-dir skills/fix
+skill-dir skills/incident
+skill-dir skills/implement
+skill-dir skills/issue
+skill-dir skills/planning
+skill-dir skills/implementation-plan
+skill-dir skills/pr
+skill-dir skills/precheck
+skill-dir skills/qa
+skill-dir skills/qa-incident
+skill-dir skills/qa-learn
+skill-dir skills/restart
+skill-dir skills/marker
+skill-dir skills/otel-setup
+skill-dir skills/memory-setup
+skill-dir skills/cloud-setup
+skill-dir skills/eval
+skill-dir skills/review-pr
+skill-dir skills/calibrate
+skill-dir skills/scan
+skill-dir skills/sre
+skill-dir skills/setup
+skill-dir skills/brainstorm
+skill-dir skills/onboard
+skill-dir skills/continue
+skill-dir skills/welcome
+skill-dir skills/share
+skill-dir skills/templates
+skill-dir skills/wizard
+skill-dir skills/consulting
+skill-dir skills/client-discovery
+skill-dir skills/opportunity-map
+skill-dir skills/pitch-generator
+skill-dir skills/roi-calculator
+skill-dir skills/market-research
+skill-dir skills/solution-architect
+skill-dir skills/deliverable-builder
+skill-dir skills/engagement-tracker
+skill-dir skills/magazine-generator
+skill-dir skills/perf
+skill-dir skills/tech-debt
+skill-dir skills/wiki-knowledge-base
+skill-dir skills/knowledge-graph
+skill-dir skills/kb-architecture-diagram
+skill-dir skills/schedule-routine
+skill-dir skills/deploy-ios
+skill-dir skills/revert-check
+skill-dir skills/_lib
+skill-dir skills/extensions-list
+skill-dir skills/extensions-enable
+skill-dir skills/extensions-disable
+skill-dir skills/extensions-waive
+skill-dir skills/extensions-status
+skill-dir skills/skills
+skill-dir skills/routing
+skill-dir skills/router
+skill-dir skills/router-setup
+skill-dir skills/arth-setup
+skill-dir skills/provider-setup
+skill-dir skills/decisions-setup
+skill-dir skills/arth-help
+
+# Portable hooks (32)
+hook hooks/project-setup.sh
+hook hooks/goal-auto-continue.sh
+hook hooks/autopilot-auto-continue.sh
+hook hooks/ensure-client-dir.sh
+hook hooks/check-deliverable.sh
+hook hooks/session-summary.sh
+hook hooks/triage-router.sh
+hook hooks/decisions-route-outcome.sh
+hook hooks/intent-classifier.sh
+hook hooks/sync-agents.sh
+hook hooks/session-bootstrap.sh
+hook hooks/pre-bash-guard.sh
+hook hooks/pre-task-context.sh
+hook hooks/pre-edit-guard.sh
+hook hooks/constraint-gate.sh
+hook hooks/post-test-summary.sh
+hook hooks/post-edit-lint.sh
+hook hooks/post-html-render.sh
+hook hooks/post-deploy-health.sh
+hook hooks/post-diff-test-compare.sh
+hook hooks/post-git-state.sh
+hook hooks/post-merge-cleanup.sh
+hook hooks/otel-telemetry.sh
+hook hooks/otel-phase-marker.sh
+hook hooks/pre-pr-docs-check.sh
+hook hooks/spec-drift-check.sh
+hook hooks/kb-diagram-refresh.sh
+
+# Portable scripts (24) — user-run helpers and the files they need; ship in every bundle that ships the skill printing them.
+# The compiler keeps each path under the plugin root (scripts/lib/*.py next to the wrappers, providers/*.yml
+# where provider-registry.sh reads them), so /provider-setup's model router works from a plugin install.
+script scripts/arth-keys.sh
+script scripts/arth-proxy.sh
+script scripts/provider-registry.sh
+script scripts/lib/arth_proxy.py
+script scripts/lib/lmstudio_state.py
+script scripts/lib/provider_registry.py
+script scripts/lib/provider_wire.py
+script providers/deepseek-fireworks.yml
+script providers/deepseek.yml
+script providers/fireworks-nexus.yml
+script providers/glm-fireworks.yml
+script providers/glm.yml
+script providers/glm5p3-fireworks.yml
+script providers/gpt-oss-fireworks.yml
+script providers/kimi-k2-fireworks.yml
+script providers/kimi-k3-fireworks.yml
+script providers/kimi.yml
+script providers/minimax-fireworks.yml
+script providers/qwen-api.yml
+script providers/qwen-fireworks.yml
+script providers/qwen-lmstudio.yml
+script providers/qwen-ollama.yml
+script providers/qwen38-lmstudio.yml
+script providers/typesafe-jev.yml
+
+# Example directories (2) — reference files for downstream projects
+example-dir examples/playwright-support
+example-dir examples/qa-bug-patterns
+
+# Railway skills (13) — installed with --railway flag
+railway-skill-dir skills/railway/central-station
+railway-skill-dir skills/railway/database
+railway-skill-dir skills/railway/deploy
+railway-skill-dir skills/railway/deployment
+railway-skill-dir skills/railway/domain
+railway-skill-dir skills/railway/environment
+railway-skill-dir skills/railway/metrics
+railway-skill-dir skills/railway/new
+railway-skill-dir skills/railway/projects
+railway-skill-dir skills/railway/railway-docs
+railway-skill-dir skills/railway/service
+railway-skill-dir skills/railway/status
+railway-skill-dir skills/railway/templates
+hook hooks/escalation-guard.sh
+hook hooks/pre-server-port-guard.sh
+hook hooks/post-config-change-restart-reminder.sh
+hook hooks/post-server-crash-watch.sh
+hook hooks/session-end.sh
+
+# Portable extension packs (4 — opt-in, gated by bundle "extensions" field)
+# See extensions/PACK-AUTHORING.md for the pack contract
+extension-dir extensions/security/baseline
+extension-dir extensions/testing/property-based
+extension-dir extensions/compliance/soc2
+extension-dir extensions/compliance/hipaa

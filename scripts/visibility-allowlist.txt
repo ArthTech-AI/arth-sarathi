@@ -1,0 +1,15 @@
+# check-visibility allowlist: reviewed exceptions. Tab separated:
+#   <file>	<pattern>	# reason (reviewer: owner)
+# <file>: "<plugin>/<path>", at most a leading "*/". <pattern>: the exact matched token;
+# entries suppress open-references-pro unless the pattern starts with "rule:<id> ".
+*/model-policy.yml	ai-consultant	# model-policy.yml is the single source of truth for every agent tier; the pro agent keeps its key so --apply-model-policy works for pro installs; inert text in open plugins (reviewer: owner)
+*/skills/_lib/workflow-guard.md	market-research	# shared mode and cost reference table names this pro skill as a row; inert data used when the skill is installed; a new pro name added to the file is reported (reviewer: owner)
+*/skills/_lib/workflow-guard.md	client-discovery	# shared mode and cost reference table names this pro skill as a row; inert data used when the skill is installed; a new pro name added to the file is reported (reviewer: owner)
+*/skills/_lib/workflow-guard.md	opportunity-map	# shared mode and cost reference table names this pro skill as a row; inert data used when the skill is installed; a new pro name added to the file is reported (reviewer: owner)
+*/skills/_lib/workflow-guard.md	deliverable-builder	# shared mode and cost reference table names this pro skill as a row; inert data used when the skill is installed; a new pro name added to the file is reported (reviewer: owner)
+*/skills/_lib/workflow-guard.md	roi-calculator	# shared mode and cost reference table names this pro skill as a row; inert data used when the skill is installed; a new pro name added to the file is reported (reviewer: owner)
+*/commands/brainstorm.md	/opportunity-map	# optional hand-off hint in the routing table; behaviour without the pro skill is unchanged (reviewer: owner)
+*/commands/brainstorm.md	/market-research	# optional hand-off hint in the routing table; behaviour without the pro skill is unchanged (reviewer: owner)
+*/.claude/registry.json	rule:denylisted-path .claude/**	# compiler-generated plugin registry (its content is never read by this check); the denylist entry is for the source .claude/ directory (reviewer: owner)
+customer-docs/docs/configuration.md	rule:internal-term host.docker.internal	# Docker's built-in hostname for the host machine, not an internal name; the local-model setup needs it (reviewer: owner)
+customer-docs/docs/getting-started.md	rule:internal-term host.docker.internal	# Docker's built-in hostname for the host machine, not an internal name; the local-model setup needs it (reviewer: owner)

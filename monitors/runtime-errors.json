@@ -1,0 +1,18 @@
+{
+  "name": "runtime-error-watcher",
+  "description": "Wake /fix agent when new runtime errors are detected — auto-fix pipeline triggered on threshold breach",
+  "trigger": "webhook",
+  "endpoint": "/webhooks/errors",
+
+  "SECURITY": "Configure a webhook secret on your error monitoring tool. Set webhook_secret here — the Monitor runtime validates the signature before invoking /fix. Without this, any actor with the endpoint URL can inject arbitrary args (including flag injection like --hotfix) into the fix pipeline.",
+  "webhook_secret": "${ERROR_WEBHOOK_SECRET}",
+
+  "SETUP": "Adapt field names to your error monitoring tool's webhook payload. Sentry uses $.level='error', $.occurrences, $.status='unresolved', $.fingerprint, $.culprit. Datadog/Rollbar/Honeybadger have similar fields — consult your tool's webhook docs. Tune $.occurrences threshold to your error volume. The --severity arg maps Sentry level values to /fix severity: 'fatal' → critical, 'error' (high occurrences) → high, 'error' (low occurrences) → medium. Adapt the filter if your tool uses a different severity field name.",
+  "filter": "$.level == 'error' AND $.occurrences >= 5 AND $.status == 'unresolved'",
+
+  "skill": "fix",
+  "args": "{{$.culprit}} — {{$.title}} --severity {{$.level}}",
+
+  "cooldown_minutes": 60,
+  "dedupe_key": "{{$.fingerprint}}"
+}

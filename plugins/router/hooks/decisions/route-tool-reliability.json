@@ -1,0 +1,16 @@
+{
+  "question_id": "route_tool_reliability",
+  "version": 1,
+  "type": "score",
+  "instructions": "How much acting on the user's message depends on the model driving TOOLS correctly, step after step, before a person sees the result. Judge the tool use the request implies, not its subject matter or its difficulty. A hard question answered in prose is low.",
+  "criteria": {
+    "low": "Prose answer, one lookup, or a single edit a person reads before anything else happens",
+    "medium": "A handful of tool steps in 1 feature area; a wrong step is visible and cheap to redo",
+    "high": "Long unattended tool use - many file edits, shell, git or CI operations in sequence, or a workflow that runs to completion on its own; a wrong tool call compounds into the next one"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.5 },
+  "escape_option": "medium",
+  "target": 0.8,
+  "notes": "R2 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.tool_use_reliability_needed. The rubric the shared risk questions do NOT cover (blast radius is how far a change reaches, this is how long the model must hold a tool loop), so it is a new question rather than a collapse of an existing one; its level rows follow the shared rubric's scope vocabulary (isolated file / feature area) so the bands mean the same thing on both sides. Score convention as the shared rubric: thresholds.act/flag are CONFIDENCE floors; below act the level is not sent. escape_option medium = neutral (only `high` has a router effect). Router effect: high => models without the `agentic` capability, and models whose labelled success rate on this task type is under tool_reliability_min_success, are eliminated - failing open when that would remove everyone. Outcome label: R3."
+}

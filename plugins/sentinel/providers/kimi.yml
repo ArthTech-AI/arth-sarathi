@@ -1,0 +1,26 @@
+# verified: 2026-08-16 — Moonshot platform docs (Anthropic-compatible base is the Claude Code path).
+name: kimi
+kind: model-provider
+wire: anthropic-compatible          # verify: Moonshot publishes an Anthropic-compatible base at /anthropic.
+                                    # If your key 404s there, switch to:
+                                    #   wire: openai-compatible
+                                    #   endpoint: https://api.moonshot.ai/v1
+                                    # (mainland keys use api.moonshot.cn — a separate descriptor, not an edit)
+hosting: api
+endpoint: https://api.moonshot.ai/anthropic
+auth_env: MOONSHOT_API_KEY
+models:
+  kimi-k2:
+    model_id_dated: TBD-verify      # verify: Moonshot ships dated snapshots in the form kimi-k2-<MMDD>[-preview].
+                                    # Pin the exact id your key can call.
+    tier_hint: execution
+    context_window: 131072          # verify: 128K tier; larger-context SKUs exist as separate model ids
+    pricing:                        # verify
+      input: 0.60
+      output: 2.50
+      cache_read: 0.15
+    supports:
+      tool_use: true
+      prompt_caching: true          # verify
+      streaming: true
+      system_prompt: true

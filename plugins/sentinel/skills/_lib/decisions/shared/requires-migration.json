@@ -1,0 +1,27 @@
+{
+  "question_id": "requires_migration",
+  "version": 1,
+  "type": "noul",
+  "instructions": "The change needs a database schema or data migration to ship: a migration file is among the touched/predicted files, `migration_files_present` is true, or a task adds/alters a table, column, index or stored data shape.",
+  "criteria": {},
+  "examples": {
+    "true": "touched_files lists `backend/alembic/versions/0042_add_refunds.py`, or a task reads `add a status column to orders`",
+    "false": "a CSS tweak and a renamed helper with migration_files_present false"
+  },
+  "state_keys": [
+    "item",
+    "plan_tasks",
+    "spec_edge_cases",
+    "touched_files",
+    "predicted_files",
+    "area_has_tests",
+    "migration_files_present",
+    "auth_or_payment_paths_present"
+  ],
+  "thresholds": {
+    "act": 0.7,
+    "flag": 0.3
+  },
+  "target": 0.9,
+  "notes": "Gate ids: implement_mode, autopilot_classify (shared file). implement_mode: any noul >= act forces the Strict recommendation; autopilot_classify: printed on the `overrides=` line (today's `requires database migration → minimum Level 3` trigger)."
+}

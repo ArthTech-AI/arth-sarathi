@@ -1,0 +1,82 @@
+{
+  "schema": 2,
+  "runtimes": [
+    {
+      "name": "lmstudio",
+      "endpoint": "http://127.0.0.1:1234",
+      "status": "ready",
+      "cause": null,
+      "engine_version": "example-engine-1.2.3",
+      "wire": "chat-logprobs",
+      "models": [
+        {
+          "id": "example-27b-instruct",
+          "quant": "Q4_K_M",
+          "loaded": true,
+          "loaded_context": 16384,
+          "ram_gb": 17.5,
+          "floor": "meets",
+          "floor_reason": "fits in RAM minus 12 GB; context holds trim plus prompt; measured warm 2100 ms",
+          "warm_ms": 2100,
+          "cold_ms": 9400,
+          "reasoning_model": false,
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "name": "ollama",
+      "endpoint": "http://127.0.0.1:11434",
+      "status": "ready",
+      "cause": null,
+      "engine_version": "0.0.0-example",
+      "wire": "chat-logprobs",
+      "models": [
+        {
+          "id": "example-7b-coder",
+          "quant": "Q4_K_M",
+          "loaded": true,
+          "loaded_context": 8192,
+          "ram_gb": 4.7,
+          "floor": "meets",
+          "floor_reason": "fits in RAM minus 12 GB; measured warm 1700 ms",
+          "warm_ms": 1700,
+          "cold_ms": 6200,
+          "reasoning_model": false,
+          "recommended": true
+        }
+      ]
+    }
+  ],
+  "hardware": {
+    "ram_gb": 48,
+    "floor_ram_gb": 36,
+    "budget_ms": 3000,
+    "skill_budget_ms": 3000,
+    "skill_total_ms": 10000
+  },
+  "locks": [
+    {
+      "gate": "fix_review",
+      "question_id": "first_review_found_blocking_issue",
+      "backend": "local",
+      "model_id": "example-27b-instruct",
+      "status": "locked",
+      "labelled": 132,
+      "target": 0.9,
+      "reason": "every question in the gate is locked for this model, quant, engine version and trim"
+    },
+    {
+      "gate": "pr_triage",
+      "question_id": "pr_type",
+      "backend": "local",
+      "model_id": "example-27b-instruct",
+      "status": "collecting",
+      "labelled": 41,
+      "target": 0.9,
+      "reason": "collecting, 41 of 100 labelled"
+    }
+  ],
+  "ship_bar": "enforce_eligible:[fix_review]",
+  "switch_resets_locks": true
+}

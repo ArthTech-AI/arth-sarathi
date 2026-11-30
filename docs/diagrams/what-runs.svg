@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 738" width="360" height="738" role="img" aria-labelledby="what-runs-title what-runs-desc">
+<title id="what-runs-title">What runs on your machine</title>
+<desc id="what-runs-desc">Inside your machine: Claude Code runs Arth Sarathi: its skills and 58 hook entries on 22 events, with the built-in project knowledge graph, routing hints and model policy; the hooks open no port. Optional, started by setup: Docker containers arthai-intelligence on 127.0.0.1 ports 3100 and 4319, reading the Claude Code session files read-only, arthai-db with no host port, and arthai-watchtower with no port and the Docker socket mounted; and the model router on 127.0.0.1 port 4000. Files: CLAUDE.md, .gitignore and .claude/ in each project, and ~/.arthai in your home. Leaving the machine: GitHub through gh and git, which you set up; Docker Hub for images and a daily update check, only with the dashboard; Arth Decisions Online, only if you turn it on; an LLM for Explain this session, only with a key; and Claude Code&#x27;s own model calls.</desc>
+<style>
+.ad-t{font:600 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
+.ad-s{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#424a53}
+.ad-c{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#0550ae}
+.ad-box{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5}
+.ad-acc{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
+.ad-net{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
+.ad-opt{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5;stroke-dasharray:5 4}
+.ad-bnd{fill:none;stroke:#1a7f37;stroke-width:2;stroke-dasharray:8 5}
+.ad-bl{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1a7f37}
+.ad-ar{stroke:#57606a;stroke-width:1.5;fill:none}
+.ad-ah{fill:#57606a}
+.ad-nl{font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#7d4e00}
+@media (prefers-color-scheme: dark){
+.ad-t{fill:#e6edf3}.ad-s{fill:#c9d1d9}.ad-c{fill:#a5d6ff}
+.ad-box,.ad-opt{fill:#161b22;stroke:#8b949e}
+.ad-acc{fill:#0c2d6b;stroke:#58a6ff}
+.ad-net{fill:#3b2e00;stroke:#d29922}
+.ad-bnd{stroke:#3fb950}.ad-bl{fill:#3fb950}
+.ad-ar{stroke:#8b949e}.ad-ah{fill:#8b949e}.ad-nl{fill:#e3b341}
+}
+</style>
+<rect x="12" y="16" width="336" height="498" rx="12" class="ad-bnd"/>
+<rect x="24" y="44" width="312" height="107" rx="8" class="ad-acc"/>
+<text x="36" y="66" class="ad-t" text-anchor="start">Claude Code + Arth Sarathi</text>
+<text x="36" y="84" class="ad-s" text-anchor="start">Skills, and 58 hook entries on 22 events</text>
+<text x="36" y="102" class="ad-s" text-anchor="start">Built in: project knowledge graph,</text>
+<text x="36" y="120" class="ad-s" text-anchor="start">routing hints, model policy</text>
+<text x="36" y="138" class="ad-s" text-anchor="start">Hooks open no port</text>
+<rect x="24" y="161" width="312" height="143" rx="8" class="ad-opt"/>
+<text x="36" y="183" class="ad-t" text-anchor="start">Optional: Arth Intelligence</text>
+<text x="36" y="201" class="ad-c" text-anchor="start">arthai-intelligence</text>
+<text x="36" y="219" class="ad-c" text-anchor="start">  127.0.0.1:3100 and :4319</text>
+<text x="36" y="237" class="ad-s" text-anchor="start">reads ~/.claude/projects read-only</text>
+<text x="36" y="255" class="ad-c" text-anchor="start">arthai-db  no host port</text>
+<text x="36" y="273" class="ad-c" text-anchor="start">arthai-watchtower  no port,</text>
+<text x="36" y="291" class="ad-c" text-anchor="start">  mounts docker.sock</text>
+<rect x="24" y="314" width="312" height="89" rx="8" class="ad-opt"/>
+<text x="36" y="336" class="ad-t" text-anchor="start">Optional: model router</text>
+<text x="36" y="354" class="ad-s" text-anchor="start">Sends execution agents to the provider</text>
+<text x="36" y="372" class="ad-s" text-anchor="start">or local model you chose</text>
+<text x="36" y="390" class="ad-c" text-anchor="start">127.0.0.1:4000</text>
+<rect x="24" y="413" width="312" height="89" rx="8" class="ad-box"/>
+<text x="36" y="435" class="ad-t" text-anchor="start">Files</text>
+<text x="36" y="453" class="ad-s" text-anchor="start">Each project: CLAUDE.md, .gitignore,</text>
+<text x="36" y="471" class="ad-s" text-anchor="start">.claude/</text>
+<text x="36" y="489" class="ad-s" text-anchor="start">Home: ~/.arthai, after a setup skill</text>
+<text x="24" y="35" class="ad-bl" text-anchor="start">Your machine: every port on 127.0.0.1</text>
+<path d="M180 514 V533" class="ad-ar"/>
+<path d="M175 532 L180 540 L185 532 Z" class="ad-ah"/>
+<rect x="12" y="540" width="336" height="182" rx="8" class="ad-net"/>
+<text x="24" y="562" class="ad-t" text-anchor="start">Leaves the machine only through</text>
+<text x="24" y="583" class="ad-t" text-anchor="start">what you set up</text>
+<text x="24" y="601" class="ad-s" text-anchor="start">GitHub, through your gh and git</text>
+<text x="24" y="619" class="ad-s" text-anchor="start">Docker Hub: images and a daily check</text>
+<text x="24" y="637" class="ad-s" text-anchor="start">(dashboard only)</text>
+<text x="24" y="655" class="ad-s" text-anchor="start">Arth Decisions Online (only if on)</text>
+<text x="24" y="673" class="ad-s" text-anchor="start">An LLM for Explain this session</text>
+<text x="24" y="691" class="ad-s" text-anchor="start">(only with a key)</text>
+<text x="24" y="709" class="ad-s" text-anchor="start">Claude Code&#x27;s own model calls</text>
+</svg>

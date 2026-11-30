@@ -1,0 +1,16 @@
+{
+  "question_id": "route_risk",
+  "version": 1,
+  "type": "score",
+  "instructions": "How risky acting on the user's message is, judged from the message alone: the widest surface it names and how hard the result would be to undo. Read-only requests (search, explain, review, status) are low whatever they mention. Use the highest level any part of the request reaches.",
+  "criteria": {
+    "low": "Read-only, or 1 isolated file: docs, tests, UI copy, styling; simple git revert",
+    "medium": "1 feature area: feature logic, new endpoints, new components; revert + minor cleanup",
+    "high": "Shared component, auth flows, payment logic, data models, API contracts, secrets, production DB, CI/CD pipelines, infra config, a live incident; needs migration or manual data fix to undo, or data loss possible"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.5 },
+  "escape_option": "medium",
+  "target": 0.8,
+  "notes": "R1 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.risk. Level rows reuse the shared rubric's wording (skills/_lib/decisions/shared/blast-radius.json, reversibility.json, domain-sensitivity.json) collapsed to the router's three bands; a separate question because the hook's state is the message, not a plan or a file list (different state, different question_hash). Score convention as the shared rubric: thresholds.act/flag are CONFIDENCE floors; below act the level is not sent and the router's own classifier decides. escape_option medium = the router's default band. Old value: the router's keyword risk, recorded router-side (RouteResponse.classification.classifier_risk). Outcome label: none yet - R3 (the router's /outcome report)."
+}

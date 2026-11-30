@@ -1,0 +1,48 @@
+{
+  "name": "@arthai/agents",
+  "version": "1.0.0",
+  "description": "AI-powered development toolkit for Claude Code — agents, skills, and hooks",
+  "bin": {
+    "arthai": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "dist/plugins/",
+    "bundles/",
+    "extensions/",
+    "agents/",
+    "skills/",
+    "hooks/",
+    "templates/",
+    "install.sh",
+    "compiler.sh",
+    "scripts/compile-harness.sh",
+    "codex-support.json",
+    "portable.manifest",
+    "hook-defs.json",
+    "VERSION",
+    "LICENSE"
+  ],
+  "keywords": [
+    "claude",
+    "claude-code",
+    "ai",
+    "agents",
+    "plugins",
+    "arthai"
+  ],
+  "author": "Arth AI",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArthTech-AI/arth-sarathi"
+  },
+  "private": true,
+  "scripts": {
+    "gen:owner-registry": "node scripts/gen-owner-registry.mjs",
+    "sync:owner-registry": "node scripts/sync-owner-registry.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

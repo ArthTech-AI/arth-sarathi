@@ -1,0 +1,8 @@
+{
+  "name": "shield",
+  "description": "Safety guardrails: bash guards, edit protection, session bootstrap, opt-in compliance extensions",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arth AI"
+  }
+}

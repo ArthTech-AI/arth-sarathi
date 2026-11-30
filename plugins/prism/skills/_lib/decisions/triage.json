@@ -1,0 +1,52 @@
+{
+  "gate": "triage",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 T1, §10.2 Test-result triage; .claude/specs/decisions-gates.md 1.5",
+  "state_contract": {
+    "runner": "pytest | jest | vitest | playwright (hook input)",
+    "command": "the test command string",
+    "exit_code": "integer",
+    "summary": "{passed, failed, errors, skipped} parsed from the output",
+    "failing_tests": "[{name, error_head <=20 lines}] at most 10",
+    "log_tail": "last <=150 lines of the runner output",
+    "run_meta": "{duration_s, is_ci, runner_id, retries_so_far}",
+    "known_flaky": "string[] from .claude/qa-knowledge/flaky-tests.md (empty when absent)"
+  },
+  "bands": "cause confidence >= act → `<cause> <conf>` (hook prints TEST TRIAGE (decisions): …; /ci-fix reruns once for flaky-shaped causes, investigates directly for real_regression); anything else → `uncertain` (today's path)",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "cause",
+      "version": 1,
+      "type": "choice",
+      "instructions": "Classify why this test run failed, from `failing_tests`, `log_tail` and `summary`. An assertion on app behaviour that would fail again on rerun is real_regression; a timeout, race or ordering failure is flaky_timing; a 5xx, missing service, port or disk problem is env_or_infra.",
+      "criteria": {
+        "real_regression": "an assertion or exception in application code that reproduces on every run without a code change",
+        "flaky_timing": "a timeout, race, sleep, ordering or retry-sensitive failure that passes on rerun with no code change",
+        "env_or_infra": "a service, database, port, disk, network or permission problem outside the code under test",
+        "dependency_or_install": "a missing module, import error, version mismatch or package-install failure",
+        "runner_gone": "the runner itself was killed, out of memory, or exited before printing a summary",
+        "uncertain": "the output does not show enough to tell these apart"
+      },
+      "state_keys": ["runner", "command", "exit_code", "summary", "failing_tests", "log_tail", "run_meta", "known_flaky"],
+      "thresholds": { "act": 0.8, "flag": 0.5 },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: triage. Shared by hooks/post-test-summary.sh (ARTH_DECISIONS_CONTEXT=hook), /ci-fix Step 5 and /qa Step 10. Outcome: the confirmatory rerun (passed → flaky-shaped cause was right)."
+    },
+    {
+      "question_id": "matches_known_flaky",
+      "version": 1,
+      "type": "noul",
+      "instructions": "At least one entry in `failing_tests[].name` is the same test as an entry in `known_flaky` (same test function or title, ignoring file path and parametrize suffix).",
+      "criteria": {},
+      "examples": {
+        "true": "failing_tests names `tests/test_sync.py::test_retry_backoff` and known_flaky lists `test_retry_backoff`",
+        "false": "known_flaky lists `test_retry_backoff` but the failing test is `test_retry_limit`, or known_flaky is empty"
+      },
+      "state_keys": ["failing_tests", "known_flaky"],
+      "thresholds": { "act": 0.8, "flag": 0.5 },
+      "target": 0.8,
+      "notes": "Gate id: triage. Asked in the same bundle as `cause`; the decision token carries only `cause`."
+    }
+  ]
+}

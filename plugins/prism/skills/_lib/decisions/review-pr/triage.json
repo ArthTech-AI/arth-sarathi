@@ -1,0 +1,200 @@
+{
+  "gate": "pr_triage",
+  "design": ".claude/specs/decisions-selectors.md 2.4 (#565); docs/proposals/decisions-qa-integration.md §10.2 Review-depth / PR triage; decisions-guard.md §11",
+  "state_contract": {
+    "title": "string",
+    "body": "<=2k chars",
+    "labels": "string[]",
+    "commit_messages": "string[]",
+    "files": "[{path, additions, deletions, kind}]",
+    "diff_hunks": "[{path, kind, hunk}] source/migration first, tests, config/docs, lockfiles; <=25k tokens",
+    "ci": "{status}"
+  },
+  "bands": "pr_type confidence >= 0.8 → `<type> <depth> <conf>` replaces the label/title table; <= 0.6 (or uncertain) → `ask` (today's AskUserQuestion fallback, a CONTRACT); between → `table <depth> <conf>` (today's table decides). `<depth>` is review_depth only at >= its act, else `standard` (never downgrade on low confidence). Trailing words `domain`, `auth`, `migration`, `blocker` when those nouls are >= act; W3 pins Haiku only for skim + no auth/blocker and forces Sonnet on auth.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "pr_type",
+      "version": 1,
+      "type": "choice",
+      "instructions": "What kind of change this PR is, judged from the title, body, labels, commits and hunks together. A PR that mostly fixes wrong behaviour is bug even when labelled otherwise; a lockfile or version bump alone is dependency.",
+      "criteria": {
+        "bug": "corrects wrong behaviour, a regression or a crash",
+        "feature": "adds or extends user-visible behaviour or an endpoint",
+        "refactor": "restructures code with no intended behaviour change",
+        "docs": "documentation, comments or copy only",
+        "chore": "tooling, CI, config or housekeeping",
+        "dependency": "dependency or lockfile bump only",
+        "uncertain": "mixed or too little signal to tell"
+      },
+      "state_keys": [
+        "title",
+        "body",
+        "labels",
+        "commit_messages",
+        "files",
+        "diff_hunks",
+        "ci"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. Outcome: the human review decision (approved / changes_requested / merged_without_review) via `outcome pr_triage --pr N`."
+    },
+    {
+      "question_id": "review_depth",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How careful a code review this PR needs. Renames, comments, formatting, lockfile bumps and test-only edits are skim; ordinary feature or fix logic is standard; auth, payments, migrations, concurrency, public API shape or data deletion are deep.",
+      "criteria": {
+        "skim": "mechanical or cosmetic change a fast reviewer can clear",
+        "standard": "ordinary logic change in one area with tests",
+        "deep": "touches auth, money, migrations, concurrency, public API or response shape, or deletes data",
+        "uncertain": "the diff is empty, truncated or too mixed to tell"
+      },
+      "state_keys": [
+        "diff_hunks",
+        "files",
+        "commit_messages"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. skim below act falls through to standard (Sonnet) — US-6 hard rule."
+    },
+    {
+      "question_id": "blast_radius",
+      "version": 1,
+      "type": "score",
+      "instructions": "How much of the codebase the PR's hunks reach: one isolated file, one feature area, a shared component many callers depend on, or infrastructure/schema.",
+      "criteria": {
+        "isolated_file": "1 isolated file",
+        "feature_area": "1 feature area",
+        "shared_component": "Shared component (auth, API client, billing service)",
+        "infrastructure": "Infrastructure, deployment, database schema"
+      },
+      "state_keys": [
+        "files",
+        "diff_hunks"
+      ],
+      "thresholds": {
+        "act": 0.7,
+        "flag": 0.5
+      },
+      "escape_option": "isolated_file",
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. Logged for calibration; not part of the decision token. act/flag are confidence floors."
+    },
+    {
+      "question_id": "touches_domain_logic",
+      "version": 1,
+      "type": "noul",
+      "instructions": "A hunk changes a business rule: pricing, permissions, state transitions, validation of domain invariants, or an enum/status that drives behaviour.",
+      "criteria": {},
+      "examples": {
+        "true": "a hunk in `app/domain/pricing.py` changes how a refund total is rounded",
+        "false": "a hunk renames a variable in a logging helper"
+      },
+      "state_keys": [
+        "diff_hunks",
+        "files"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. >= act adds ` domain` to the token → W3 spawns qa-domain in addition to code-review."
+    },
+    {
+      "question_id": "touches_public_api_or_response_shape",
+      "version": 1,
+      "type": "noul",
+      "instructions": "A hunk changes a route, request/response schema, serializer field set, exported type or CLI flag that callers outside this PR depend on.",
+      "criteria": {},
+      "examples": {
+        "true": "a serializer drops the `currency` field or a route path changes",
+        "false": "an internal helper gains a keyword argument with a default"
+      },
+      "state_keys": [
+        "diff_hunks",
+        "files"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. Logged for calibration (no token word in Phase 2)."
+    },
+    {
+      "question_id": "touches_auth_or_security",
+      "version": 1,
+      "type": "noul",
+      "instructions": "A hunk changes authentication, authorization, session or token handling, secrets, CORS/CSRF, input sanitisation, or crypto.",
+      "criteria": {},
+      "examples": {
+        "true": "a hunk edits `auth/middleware.py` or changes how a JWT is verified",
+        "false": "a hunk changes button copy on the login page"
+      },
+      "state_keys": [
+        "diff_hunks",
+        "files"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. >= act adds ` auth` → Sonnet forced regardless of review_depth (US-12)."
+    },
+    {
+      "question_id": "requires_migration",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The PR adds or changes a database migration, or alters a model/table definition that needs one.",
+      "criteria": {},
+      "examples": {
+        "true": "files include `alembic/versions/0042_add_refunds.py`",
+        "false": "docs and a CSS change only"
+      },
+      "state_keys": [
+        "files",
+        "diff_hunks"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. >= act adds ` migration` (deep review, never skim)."
+    },
+    {
+      "question_id": "merge_blocker_likely",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The hunks contain a defect a reviewer would block the merge on: a wrong condition, an unhandled error path, a broken contract with a caller, or a security or data-loss risk.",
+      "criteria": {},
+      "examples": {
+        "true": "a refund handler now returns early before writing the ledger row",
+        "false": "a variable rename across three files"
+      },
+      "state_keys": [
+        "diff_hunks",
+        "files"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_triage. >= act adds ` blocker`; Haiku is never pinned when present."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "prime",
+  "description": "Everything: all agents, skills, and hooks in one plugin",
+  "version": "1.0.0",
+  "visibility": "open",
+  "include_all": true,
+  "agents": [],
+  "skills": [],
+  "hooks": [],
+  "dependencies": []
+}

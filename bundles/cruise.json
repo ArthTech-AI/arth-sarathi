@@ -1,0 +1,26 @@
+{
+  "name": "cruise",
+  "description": "Autonomous orchestration: /goal (single objective, fast) and /autopilot (backlog, rigorous). Requires forge+scalpel+sentinel.",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [],
+  "skills": [
+    "skills/autopilot",
+    "skills/goal",
+    "skills/continue",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup",
+    "goal-auto-continue",
+    "autopilot-auto-continue"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": [
+    "forge",
+    "scalpel",
+    "sentinel"
+  ]
+}

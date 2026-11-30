@@ -1,0 +1,45 @@
+{
+  "gate": "review_depth",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 G3, §10.2 Review-depth; .claude/specs/decisions-gates.md 1.4",
+  "state_contract": {
+    "diff": "unified diff, source and migration hunks first, tests next, config/docs, lockfiles last; capped at ~25k tokens",
+    "files": "[{path, additions, deletions, kind}] with kind ∈ source | test | config | docs | lockfile | migration",
+    "commit_message": "the commit message (commit mode) or a one-line summary of the range"
+  },
+  "bands": "review_depth == skim with confidence >= act AND merge_blocker_likely <= its flag → spawn code-review on Haiku; any other combination → Sonnet exactly as today. Never downgrade on low confidence.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "review_depth",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How careful a code review this `diff` needs. Renames, comments, formatting, lockfile bumps and test-only edits are skim; ordinary feature or fix logic is standard; auth, payments, migrations, concurrency, public API shape or data deletion are deep.",
+      "criteria": {
+        "skim": "mechanical or cosmetic change a fast reviewer can clear: rename, comment, format, lockfile, docs, test-only",
+        "standard": "ordinary logic change in one area with tests: needs a normal review",
+        "deep": "touches auth, money, migrations, concurrency, public API or response shape, or deletes data",
+        "uncertain": "the diff is empty, truncated or too mixed to tell"
+      },
+      "state_keys": ["diff", "files", "commit_message"],
+      "thresholds": { "act": 0.8, "flag": 0.5 },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: review_depth. Outcome: the depth deemed correct in hindsight from the review's findings."
+    },
+    {
+      "question_id": "merge_blocker_likely",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The `diff` contains a defect a reviewer would block the merge on: a wrong condition, an unhandled error path, a broken contract with a caller, or a security or data-loss risk.",
+      "criteria": {},
+      "examples": {
+        "true": "a refund handler now returns early before writing the ledger row, or a query drops the tenant filter",
+        "false": "a variable rename across three files, a bumped lockfile, or a reworded log message"
+      },
+      "state_keys": ["diff", "files"],
+      "thresholds": { "act": 0.8, "flag": 0.3 },
+      "target": 0.9,
+      "notes": "Gate id: review_depth. Haiku is allowed only when this noul is at or below its flag threshold (0.3). Outcome: true iff the review found a CRITICAL or HIGH finding."
+    }
+  ]
+}

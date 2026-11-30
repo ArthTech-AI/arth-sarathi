@@ -1,0 +1,17 @@
+{
+  "question_id": "route_blast_radius",
+  "version": 1,
+  "type": "score",
+  "instructions": "How much of the system acting on the user's message would reach, judged from the message alone. Count the widest surface it names, not the average: one shared module named makes the whole request shared_component. A read-only request (search, explain, review, status) is isolated_file however large its subject is.",
+  "criteria": {
+    "isolated_file": "1 isolated file",
+    "feature_area": "1 feature area",
+    "shared_component": "Shared component (auth, API client, billing service)",
+    "infrastructure": "Infrastructure, deployment, database schema"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.5 },
+  "escape_option": "isolated_file",
+  "target": 0.9,
+  "notes": "R2 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.blast_radius. The four level NAMES and their descriptions are the shared rubric's verbatim (skills/_lib/decisions/shared/blast-radius.json), so /implement, /autopilot and this hook judge blast radius against one rubric and the router's pass-through table (isolated_file/feature_area -> low/medium, shared_component/infrastructure -> high) applies unchanged. A separate FILE because the hook's state is the message, not a plan and a file list - different state_keys, different question_hash, its own calibration pool. Score convention as the shared rubric: thresholds.act/flag are CONFIDENCE floors; below act the level is not sent and the router's own view decides. escape_option isolated_file = the level that triggers no guard (fail-open). Router effect: high => quality floor + effort floor (docs/guides/triage-router-decisions.md \"Arth Router hint contract\"). Outcome label: R3 (the router's /outcome report)."
+}

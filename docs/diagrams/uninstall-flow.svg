@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 630" width="360" height="630" role="img" aria-labelledby="uninstall-flow-title uninstall-flow-desc">
+<title id="uninstall-flow-title">Uninstall flow</title>
+<desc id="uninstall-flow-desc">Step 1: in a terminal, docker compose -p arthai down stops the dashboard containers first and keeps the data. Step 2: in Claude Code, /arth-setup uninstall all removes the files the setup wrote. Step 3: remove the OTEL keys the dashboard setup added to ~/.claude/settings.json. Step 4: claude plugin uninstall and claude plugin marketplace remove take the plugin out of Claude Code. Step 5, optional: remove the blocks in CLAUDE.md and .gitignore. Data is deleted only with --purge-data and the typed phrase purge followed by the product name.</desc>
+<style>
+.ad-t{font:600 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
+.ad-s{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#424a53}
+.ad-c{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#0550ae}
+.ad-box{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5}
+.ad-acc{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
+.ad-net{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
+.ad-opt{fill:#f6f8fa;stroke:#57606a;stroke-width:1.5;stroke-dasharray:5 4}
+.ad-bnd{fill:none;stroke:#1a7f37;stroke-width:2;stroke-dasharray:8 5}
+.ad-bl{font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1a7f37}
+.ad-ar{stroke:#57606a;stroke-width:1.5;fill:none}
+.ad-ah{fill:#57606a}
+.ad-nl{font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#7d4e00}
+@media (prefers-color-scheme: dark){
+.ad-t{fill:#e6edf3}.ad-s{fill:#c9d1d9}.ad-c{fill:#a5d6ff}
+.ad-box,.ad-opt{fill:#161b22;stroke:#8b949e}
+.ad-acc{fill:#0c2d6b;stroke:#58a6ff}
+.ad-net{fill:#3b2e00;stroke:#d29922}
+.ad-bnd{stroke:#3fb950}.ad-bl{fill:#3fb950}
+.ad-ar{stroke:#8b949e}.ad-ah{fill:#8b949e}.ad-nl{fill:#e3b341}
+}
+</style>
+<rect x="12" y="16" width="336" height="71" rx="8" class="ad-box"/>
+<text x="24" y="38" class="ad-t" text-anchor="start">1. Stop the containers first</text>
+<text x="24" y="56" class="ad-c" text-anchor="start">docker compose -p arthai down</text>
+<text x="24" y="74" class="ad-s" text-anchor="start">Data is kept</text>
+<path d="M180 87 V106" class="ad-ar"/>
+<path d="M175 105 L180 113 L185 105 Z" class="ad-ah"/>
+<rect x="12" y="113" width="336" height="71" rx="8" class="ad-acc"/>
+<text x="24" y="135" class="ad-t" text-anchor="start">2. Undo the setup (Claude Code)</text>
+<text x="24" y="153" class="ad-c" text-anchor="start">/arth-setup uninstall all</text>
+<text x="24" y="171" class="ad-s" text-anchor="start">Removes the files the setup wrote</text>
+<path d="M180 184 V203" class="ad-ar"/>
+<path d="M175 202 L180 210 L185 202 Z" class="ad-ah"/>
+<rect x="12" y="210" width="336" height="71" rx="8" class="ad-box"/>
+<text x="24" y="232" class="ad-t" text-anchor="start">3. Remove the OTEL keys</text>
+<text x="24" y="250" class="ad-s" text-anchor="start">From the env block of</text>
+<text x="24" y="268" class="ad-c" text-anchor="start">~/.claude/settings.json</text>
+<path d="M180 281 V300" class="ad-ar"/>
+<path d="M175 299 L180 307 L185 299 Z" class="ad-ah"/>
+<rect x="12" y="307" width="336" height="107" rx="8" class="ad-acc"/>
+<text x="24" y="329" class="ad-t" text-anchor="start">4. Remove the plugin (terminal)</text>
+<text x="24" y="347" class="ad-c" text-anchor="start">claude plugin uninstall</text>
+<text x="24" y="365" class="ad-c" text-anchor="start">  prime@arth-sarathi</text>
+<text x="24" y="383" class="ad-c" text-anchor="start">claude plugin marketplace remove</text>
+<text x="24" y="401" class="ad-c" text-anchor="start">  arth-sarathi</text>
+<path d="M180 414 V433" class="ad-ar"/>
+<path d="M175 432 L180 440 L185 432 Z" class="ad-ah"/>
+<rect x="12" y="440" width="336" height="71" rx="8" class="ad-opt"/>
+<text x="24" y="462" class="ad-t" text-anchor="start">5. Optional: clean project files</text>
+<text x="24" y="480" class="ad-s" text-anchor="start">The marked blocks in CLAUDE.md</text>
+<text x="24" y="498" class="ad-s" text-anchor="start">and .gitignore</text>
+<rect x="12" y="525" width="336" height="89" rx="8" class="ad-net"/>
+<text x="24" y="547" class="ad-t" text-anchor="start">Deleting data is separate</text>
+<text x="24" y="565" class="ad-c" text-anchor="start">--purge-data, then type:</text>
+<text x="24" y="583" class="ad-c" text-anchor="start">  purge &lt;product&gt;</text>
+<text x="24" y="601" class="ad-s" text-anchor="start">Anything else cancels</text>
+</svg>

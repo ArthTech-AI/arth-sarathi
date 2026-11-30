@@ -1,0 +1,38 @@
+# verified: 2026-09-19 — Fireworks live catalog (/v1/models) + docs.fireworks.ai/serverless/pricing.md (raw, Standard tier).
+# PRICE CHANGE 2026-09-19: the pricing doc now lists DeepSeek V4 Pro (0813) at $1.32 / $0.044 / $3.96 (input / cached
+# input / output); this file said $1.74 / $0.145 / $3.48 (2026-08-16). Single source — the model page
+# fireworks.ai/models/fireworks/deepseek-v4-pro-0813 is a 404, so no second source exists to cross-check.
+# Fireworks-hosted DeepSeek chat model. Same model family as deepseek.yml (first-party
+# API) — "same model, two hostings = two provider files". Neither is privileged.
+# Note: Fireworks serverless no longer lists a V3 SKU (checked live 2026-08-16);
+# deepseek-v4-pro is the current chat flagship. The dated snapshot -0813 is used
+# as the wire id so model_id_report can verify truthful labeling against a pin.
+name: deepseek-fireworks
+kind: model-provider
+wire: openai-compatible
+hosting: api
+endpoint: https://api.fireworks.ai/inference/v1
+auth_env: FIREWORKS_API_KEY         # NAME only — value lives in ~/.arthai/.env (600)
+anthropic_wire:                     # verified live 2026-09-19 — the wire Claude Code (and arth-proxy) uses.
+  messages_url: https://api.fireworks.ai/inference/v1/messages   # /v1/messages and /inference/anthropic/v1/messages are 404
+  auth_header: x-api-key            # Authorization: Bearer is accepted too
+  strip_fields:
+    - safeguards                    # HTTP 400 "Extra inputs are not permitted, field: 'safeguards'" (claude-cli 2.1.278)
+    - metadata                      # accepted, but carries the Anthropic account_uuid + device_id — a third party has no use for it
+  count_tokens: false               # POST …/messages/count_tokens → 404; Claude Code falls back to an estimate
+models:
+  accounts/fireworks/models/deepseek-v4-pro-0813:
+    model_id_dated: accounts/fireworks/models/deepseek-v4-pro-0813
+    tier_hint: execution
+    context_window: 1048576         # catalog context_length (live /v1/models)
+    pricing:                        # USD/1M, Standard serverless tier
+      input: 1.32
+      output: 3.96
+      cache_read: 0.044             # Fireworks' documented cached-input price
+    supports:
+      tool_use: true                # catalog supports_tools: true — confirmed by probe
+      prompt_caching: false         # cached-input pricing exists, but caching is not
+                                    # verified as an explicit API feature here — flip
+                                    # only after W2 verifies it end-to-end
+      streaming: true
+      system_prompt: true

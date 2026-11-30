@@ -1,0 +1,234 @@
+name: Compile Plugins
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: compile-plugins-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    name: Compile and Validate Plugins
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install jq
+        run: sudo apt-get install -y jq
+
+      - name: Make compiler executable
+        run: chmod +x compiler.sh
+
+      - name: Run compiler
+        run: ./compiler.sh
+
+      - name: Check open-edition visibility (advisory)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          DIST_DIR="$WORK/open" ./compiler.sh --edition open
+          # (a) the compiled open tree must have 0 findings
+          rc=0
+          bash scripts/check-visibility.sh --tree "$WORK/open/plugins" --edition open | tee "$WORK/tree.out" || rc=${PIPESTATUS[0]}
+          # (b) the committed customer-docs as-is (what release assembly copies today):
+          #     a known leak that P4 fixes; reported, not gated, and no annotations so
+          #     they do not bury open-tree findings. Exit 2 is a tool failure.
+          brc=0
+          bash scripts/check-visibility.sh --customer-tree customer-docs --edition open --no-annotations | tee "$WORK/docs.out" || brc=${PIPESTATUS[0]}
+          [ "$brc" -le 1 ] || exit "$brc"
+          T="$(tail -n 1 "$WORK/tree.out" | awk '{print $1}')"
+          M="$(tail -n 1 "$WORK/docs.out" | awk '{print $1}')"
+          echo "TREE FINDINGS: ${T:-?}  |  CUSTOMER-DOCS (known, P4): ${M:-?}"
+          exit "$rc"
+
+      - name: Validate source frontmatter
+        run: |
+          set -euo pipefail
+          ERRORS=0
+
+          echo "Checking portable.manifest entries have required frontmatter..."
+
+          # Check all skills in manifest have required frontmatter (name, description, priority)
+          while IFS=' ' read -r entry_type entry_path; do
+            [ -z "$entry_type" ] && continue
+            [[ "$entry_type" == \#* ]] && continue
+
+            case "$entry_type" in
+              skill-dir|railway-skill-dir|cowork-skill-dir)
+                skill_file="$entry_path/SKILL.md"
+                if [ ! -f "$skill_file" ]; then
+                  echo "FAIL: $entry_path in manifest but $skill_file not found"
+                  ERRORS=$((ERRORS + 1))
+                  continue
+                fi
+                for field in name description; do
+                  if ! head -20 "$skill_file" | grep -q "^${field}:"; then
+                    echo "FAIL: $skill_file missing required frontmatter field: $field"
+                    ERRORS=$((ERRORS + 1))
+                  fi
+                done
+                ;;
+              agent)
+                if [ ! -f "$entry_path" ]; then
+                  echo "FAIL: $entry_path in manifest but file not found"
+                  ERRORS=$((ERRORS + 1))
+                  continue
+                fi
+                for field in name description; do
+                  if ! head -20 "$entry_path" | grep -q "^${field}:"; then
+                    echo "FAIL: $entry_path missing required frontmatter field: $field"
+                    ERRORS=$((ERRORS + 1))
+                  fi
+                done
+                ;;
+            esac
+          done < portable.manifest
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "FAILED: $ERRORS frontmatter error(s) — fix these before merging"
+            exit 1
+          fi
+          echo "All manifest entries have required frontmatter."
+
+      - name: Validate no internal leaks in compiled output
+        run: |
+          set -euo pipefail
+          ERRORS=0
+
+          for plugin in dist/plugins/*/; do
+            name=$(basename "$plugin")
+
+            # Check registry.json has no internal entries
+            if [ -f "$plugin/.claude/registry.json" ]; then
+              INTERNAL_COUNT=$(python3 -c "
+          import json
+          with open('$plugin/.claude/registry.json') as f:
+              reg = json.load(f)
+          print(len([e for e in reg['entries'] if e.get('visibility') == 'internal']))
+          " 2>/dev/null || echo "0")
+              if [ "$INTERNAL_COUNT" -gt 0 ]; then
+                echo "FAIL: $name — $INTERNAL_COUNT internal entries leaked into plugin registry"
+                ERRORS=$((ERRORS + 1))
+              fi
+            fi
+          done
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "FAILED: Internal skill leakage detected"
+            exit 1
+          fi
+          echo "No internal skills leaked into compiled plugins."
+
+      - name: Validate plugin structure
+        run: |
+          set -euo pipefail
+          ERRORS=0
+
+          for plugin in dist/plugins/*/; do
+            name=$(basename "$plugin")
+            echo "Validating $name..."
+
+            # 1. plugin.json exists and is valid JSON
+            if [ ! -f "$plugin/.claude-plugin/plugin.json" ]; then
+              echo "FAIL: $name — missing .claude-plugin/plugin.json"
+              ERRORS=$((ERRORS + 1))
+              continue
+            fi
+            if ! jq empty "$plugin/.claude-plugin/plugin.json" 2>/dev/null; then
+              echo "FAIL: $name — .claude-plugin/plugin.json is not valid JSON"
+              ERRORS=$((ERRORS + 1))
+            fi
+
+            # 2. version field matches VERSION file
+            PLUGIN_VER=$(jq -r '.version' "$plugin/.claude-plugin/plugin.json")
+            REPO_VER=$(cat VERSION | tr -d '[:space:]')
+            if [ "$PLUGIN_VER" != "$REPO_VER" ]; then
+              echo "FAIL: $name — plugin.json version=$PLUGIN_VER but VERSION=$REPO_VER"
+              ERRORS=$((ERRORS + 1))
+            fi
+
+            # 3. hooks.json (if present) is valid JSON and uses CLAUDE_PLUGIN_ROOT
+            if [ -f "$plugin/hooks/hooks.json" ]; then
+              if ! jq empty "$plugin/hooks/hooks.json" 2>/dev/null; then
+                echo "FAIL: $name — hooks.json is not valid JSON"
+                ERRORS=$((ERRORS + 1))
+              fi
+              # Must not contain CLAUDE_PROJECT_DIR paths
+              if jq -r '.. | strings | select(contains("CLAUDE_PROJECT_DIR"))' "$plugin/hooks/hooks.json" | grep -q .; then
+                echo "FAIL: $name — hooks.json contains CLAUDE_PROJECT_DIR (should use CLAUDE_PLUGIN_ROOT)"
+                ERRORS=$((ERRORS + 1))
+              fi
+              # Every .sh referenced in hooks.json must exist and be executable
+              while IFS= read -r cmd; do
+                # Extract script filename from ${CLAUDE_PLUGIN_ROOT}/hooks/X.sh
+                script_name=$(echo "$cmd" | sed 's|.*hooks/||')
+                if [ ! -f "$plugin/hooks/$script_name" ]; then
+                  echo "FAIL: $name — hooks.json references $script_name but file not found"
+                  ERRORS=$((ERRORS + 1))
+                elif [ ! -x "$plugin/hooks/$script_name" ]; then
+                  echo "FAIL: $name — $script_name is not executable"
+                  ERRORS=$((ERRORS + 1))
+                fi
+              done < <(jq -r '.. | objects | .command // empty' "$plugin/hooks/hooks.json" 2>/dev/null | grep '\.sh' || true)
+            fi
+
+            # 4. Agent .md files have frontmatter
+            for agent in "$plugin/agents/"*.md; do
+              [ -f "$agent" ] || continue
+              if ! head -1 "$agent" | grep -q "^---"; then
+                echo "FAIL: $name — agent $(basename "$agent") missing frontmatter"
+                ERRORS=$((ERRORS + 1))
+              fi
+            done
+
+            # 5. Skill dirs have SKILL.md (skip container dirs that hold sub-skills)
+            for skill_dir in "$plugin/skills/"/*/; do
+              [ -d "$skill_dir" ] || continue
+              # If this dir contains subdirectories with SKILL.md, it's a container (e.g., superpowers/)
+              if find "$skill_dir" -mindepth 2 -name "SKILL.md" -print -quit 2>/dev/null | grep -q .; then
+                continue
+              fi
+              if [ ! -f "$skill_dir/SKILL.md" ]; then
+                echo "FAIL: $name — skill $(basename "$skill_dir") missing SKILL.md"
+                ERRORS=$((ERRORS + 1))
+              fi
+            done
+
+            # 6. Cowork skill dirs have SKILL.md with context: cowork
+            for cowork_dir in "$plugin/cowork-skills/"/*/; do
+              [ -d "$cowork_dir" ] || continue
+              if [ ! -f "$cowork_dir/SKILL.md" ]; then
+                echo "FAIL: $name — cowork-skill $(basename "$cowork_dir") missing SKILL.md"
+                ERRORS=$((ERRORS + 1))
+              elif ! grep -q 'context:.*cowork' "$cowork_dir/SKILL.md"; then
+                echo "FAIL: $name — cowork-skill $(basename "$cowork_dir") SKILL.md missing 'context: cowork' in frontmatter"
+                ERRORS=$((ERRORS + 1))
+              fi
+            done
+
+            echo "  OK: $name"
+          done
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo ""
+            echo "FAILED: $ERRORS validation error(s)"
+            exit 1
+          fi
+          echo ""
+          echo "All plugins valid."
+
+      - name: Upload compiled plugins as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-plugins-${{ github.event.pull_request.head.sha }}
+          path: dist/plugins/
+          retention-days: 7

@@ -1,0 +1,79 @@
+{
+  "gate": "pr_feature",
+  "design": ".claude/specs/decisions-selectors.md 2.5 (#566) R3; docs/proposals/decisions-qa-integration.md §10.2 Feature checklist; decisions-guard.md §11",
+  "state_contract": {
+    "plan_tasks": "[{id, task_text, acceptance, matching_hunks[]}]",
+    "diff": "the diff (head-trimmed)",
+    "new_files": "[{path, file_head <=60 lines, candidate_tests[]}] non-test files added by the diff"
+  },
+  "bands": "task_implemented_in_diff <= flag → `gaps:<task_ids>` (tasks with no matching hunk, else all); has_corresponding_test <= flag with new files → ` untested`; unnecessary_complexity at >= act and above `none` → ` complexity <level>` (ADVISORY, never changes a mark). Else `ok`.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "task_implemented_in_diff",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Every entry in `plan_tasks` is implemented by hunks in `diff` (its `matching_hunks` show the behaviour the task and acceptance text describe).",
+      "criteria": {},
+      "examples": {
+        "true": "four tasks, each with hunks that add exactly what the task says",
+        "false": "a task `add rate limiting to /login` with no hunk touching login or limits"
+      },
+      "state_keys": [
+        "plan_tasks",
+        "diff"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_feature (3B.1)."
+    },
+    {
+      "question_id": "has_corresponding_test",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Every file in `new_files` has a test in its `candidate_tests` (or a hunk in `diff`) that exercises the code in its `file_head`.",
+      "criteria": {},
+      "examples": {
+        "true": "new `app/services/quota.py` and `tests/test_quota.py` calls `check_quota`",
+        "false": "a new service module with candidate_tests empty"
+      },
+      "state_keys": [
+        "new_files",
+        "diff"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_feature (3B.3)."
+    },
+    {
+      "question_id": "unnecessary_complexity",
+      "version": 1,
+      "type": "score",
+      "instructions": "How much structure the diff adds beyond what the plan tasks need: none when it matches the plan; minor for a small extra helper; moderate for a new abstraction, config or utility nothing else uses; severe for a framework, plugin system or layer the plan never asked for.",
+      "criteria": {
+        "none": "matches the plan, no extra structure",
+        "minor": "one small helper or option beyond the plan",
+        "moderate": "a new abstraction, utility or config nothing else uses",
+        "severe": "a new framework, plugin system or layer the plan never asked for"
+      },
+      "state_keys": [
+        "plan_tasks",
+        "diff",
+        "new_files"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "none",
+      "target": 0.9,
+      "notes": "Gate id: pr_feature (3B over-engineering). ADVISORY only; act/flag are confidence floors."
+    }
+  ]
+}

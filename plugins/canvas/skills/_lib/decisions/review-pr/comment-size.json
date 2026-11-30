@@ -1,0 +1,40 @@
+{
+  "gate": "comment_size",
+  "design": ".claude/specs/decisions-selectors.md 2.8 (#569) / Decision (g); decisions-guard.md §11",
+  "state_contract": {
+    "comment": "the review comment text",
+    "anchored_hunk": "the diff hunk the comment anchors to (may be empty)",
+    "author_role": "human | bot | self"
+  },
+  "bands": ">= act → the option (`echo_of_own_comment` prints as `echo`); `author_role == self` or echo_of_own_comment above flag → `echo` regardless of confidence (never escalated, EC-19); otherwise `uncertain`. old_decision is the sentinel `steward_rules` (today has no sizing step).",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "ask",
+      "version": 1,
+      "type": "choice",
+      "instructions": "What kind of response this review comment asks for. nit: style or wording; small_local: a bounded code change in the anchored hunk; large_design: a change spanning files or the approach; question: asks for information, no change; optional_bot_finding: an automated linter/bot note that may be ignored; echo_of_own_comment: restates a comment this session itself posted.",
+      "criteria": {
+        "nit": "style, naming or wording; trivial to apply or ignore",
+        "small_local": "a bounded code change within the anchored hunk",
+        "large_design": "a change to the approach or spanning several files",
+        "question": "asks for information or rationale; no code change requested",
+        "optional_bot_finding": "an automated bot or linter note, optional to act on",
+        "echo_of_own_comment": "restates or quotes a comment the steward itself posted",
+        "uncertain": "the comment is too short or ambiguous to size"
+      },
+      "state_keys": [
+        "comment",
+        "anchored_hunk",
+        "author_role"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: comment_size. Callable standalone by an external steward. Outcome: `--acted pushed|replied|skipped`."
+    }
+  ]
+}

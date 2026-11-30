@@ -1,0 +1,134 @@
+{
+  "gate": "pr_bugfix",
+  "design": ".claude/specs/decisions-selectors.md 2.5 (#566) R2; docs/proposals/decisions-qa-integration.md §10.2 Bug-fix checklist; decisions-guard.md §11",
+  "state_contract": {
+    "body": "PR body <=2k",
+    "test_hunks": "candidate test hunks (+context) as one string",
+    "diff": "the diff (head-trimmed)"
+  },
+  "bands": "any checklist noul <= flag → `missing:<noul,noul>`; else `ok`; ` response_shape` appended when changes_response_shape >= act. Drives the 3A.2/3A.3/3A.6 ✓/⚠/✗ marks; never rewrites the reviewer's verdict.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "root_cause_described",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`body` states WHY the bug happened (the mechanism), not only what was observed or what was changed.",
+      "criteria": {},
+      "examples": {
+        "true": "`Refunds rounded half-even because Decimal.quantize used the default context`",
+        "false": "`Fixed the rounding bug` with no mechanism"
+      },
+      "state_keys": [
+        "body"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.2)."
+    },
+    {
+      "question_id": "location_specified",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`body` names the file, function or module where the root cause lives.",
+      "criteria": {},
+      "examples": {
+        "true": "`in compute_refund() (backend/app/services/pricing.py)`",
+        "false": "`somewhere in the pricing code`"
+      },
+      "state_keys": [
+        "body"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.2)."
+    },
+    {
+      "question_id": "trigger_condition_documented",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`body` states the condition under which the bug fires: the input, state or timing that reproduces it.",
+      "criteria": {},
+      "examples": {
+        "true": "`when the JPY amount ends in .995 and the order has two line items`",
+        "false": "`sometimes the total is wrong`"
+      },
+      "state_keys": [
+        "body"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.2)."
+    },
+    {
+      "question_id": "explains_why_tests_missed",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`body` says why the existing tests did not catch the bug (no case for the trigger, mocked path, wrong fixture).",
+      "criteria": {},
+      "examples": {
+        "true": "`no test covered a half-cent JPY amount; fixtures only used USD`",
+        "false": "the body never mentions tests"
+      },
+      "state_keys": [
+        "body"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.2)."
+    },
+    {
+      "question_id": "hunk_is_a_real_test",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`test_hunks` adds a test that exercises the trigger condition and asserts the corrected behaviour — not a renamed, skipped, or assertion-free test.",
+      "criteria": {},
+      "examples": {
+        "true": "a new `test_jpy_refund_rounds_half_up` asserting the exact total",
+        "false": "a test with `@pytest.mark.skip`, or one that only calls the function without asserting"
+      },
+      "state_keys": [
+        "test_hunks",
+        "body"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.3)."
+    },
+    {
+      "question_id": "changes_response_shape",
+      "version": 1,
+      "type": "noul",
+      "instructions": "A hunk in `diff` changes an API response's field set, type, status code or serialised shape that callers depend on.",
+      "criteria": {},
+      "examples": {
+        "true": "a serializer removes `currency` or a route now returns 202 instead of 200",
+        "false": "a change confined to an internal helper's local variables"
+      },
+      "state_keys": [
+        "diff"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: pr_bugfix (3A.6). Positive detection: >= act appends ` response_shape` to the token."
+    }
+  ]
+}

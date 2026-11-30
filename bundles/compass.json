@@ -1,0 +1,23 @@
+{
+  "name": "compass",
+  "description": "Product strategy: PM, GTM, user research, content strategy",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/product-manager.md",
+    "agents/gtm-expert.md",
+    "agents/user-researcher.md",
+    "agents/content-strategist.md"
+  ],
+  "skills": [
+    "skills/planning",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

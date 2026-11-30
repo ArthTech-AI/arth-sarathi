@@ -1,0 +1,22 @@
+{
+  "gate": "route",
+  "design": "docs/proposals/decisions-integration-build-plan.md Phase R (R1+R2); docs/guides/triage-router-decisions.md \"Arth Router hint contract\"",
+  "state_contract": {
+    "user_message": "string (redacted and trimmed by the wrapper)",
+    "has_active_goal": "bool",
+    "has_active_autopilot": "bool",
+    "project": "repo name",
+    "org": "string"
+  },
+  "bands": "route: act 0.8 on the choice's confidence (hooks/triage-router.sh). route_risk / route_complexity / route_blast_radius / route_tool_reliability / route_latency: act 0.7 is a CONFIDENCE floor on the Score; a level below it is left out. route_protected_path is a noul, so its act/flag are probability thresholds on the claim itself: true at/above 0.7, false at/below 0.3, nothing in between. Every judgment rides with the route hint only - no route hint (none, uncertain, below act, shadow, any failure) means nothing at all is sent.",
+  "notes": "ONE request (the hook's 3 s deadline, decisions-guard section 9) carrying the route choice and the six judgments the Arth Router cannot compute from keywords. Asked instead of route.json only when ARTH_ROUTER_URL is set; route.json is listed by path so its question_hash - and its calibration - is the same on both paths. The loader does not nest bundles (one file per question). R2 added the last four: blast radius reuses the shared rubric's level names and descriptions verbatim, so the router's pass-through table applies and the rubric means one thing across /implement, /autopilot and this hook; the other three are their own rubrics (see each file's notes).",
+  "questions": [
+    "route.json",
+    "route-risk.json",
+    "route-complexity.json",
+    "route-blast-radius.json",
+    "route-tool-reliability.json",
+    "route-latency.json",
+    "route-protected-path.json"
+  ]
+}

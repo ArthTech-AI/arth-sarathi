@@ -1,0 +1,35 @@
+{
+  "name": "counsel",
+  "description": "AI consulting toolkit: client discovery, proposals, deliverables",
+  "version": "1.0.0",
+  "visibility": "pro",
+  "agents": [
+    "agents/ai-consultant.md",
+    "agents/competitive-analyst.md",
+    "agents/meeting-prep.md",
+    "agents/stakeholder-reporter.md"
+  ],
+  "skills": [
+    "skills/consulting",
+    "skills/client-discovery",
+    "skills/engagement-tracker",
+    "skills/opportunity-map",
+    "skills/pitch-generator",
+    "skills/roi-calculator",
+    "skills/solution-architect",
+    "skills/deliverable-builder",
+    "skills/magazine-generator",
+    "skills/market-research",
+    "skills/welcome",
+    "skills/wizard",
+    "skills/share",
+    "skills/templates",
+    "skills/schedule-routine"
+  ],
+  "hooks": [
+    "project-setup",
+    "ensure-client-dir",
+    "check-deliverable"
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,419 @@
+name: CI — Mechanical Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  mechanical-tests:
+    name: Mechanical Test Suite
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Symlink checkout to ~/.claude-agents
+        run: ln -sf "$GITHUB_WORKSPACE" "$HOME/.claude-agents"
+
+      - name: Create stub test repo
+        run: |
+          mkdir -p /tmp/claude-agents-test-repo
+          cd /tmp/claude-agents-test-repo
+          git init
+          git config user.email "ci@test.com"
+          git config user.name "CI"
+          echo "# Test Repo" > README.md
+          git add README.md
+          git commit -m "init"
+
+      - name: Run mechanical tests
+        env:
+          TEST_REPO_DIR: /tmp/claude-agents-test-repo
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # suite 88 builds its base image from Docker Hub here: ECR Public rate-limits ("Data limit
+          # exceeded") and the digests are identical on both registries
+          ARTH_EVAL_REGISTRY: docker.io/library
+        run: |
+          chmod +x tests/run.sh install.sh hooks/*.sh
+          tests/run.sh --mechanical --allow-main 2>&1 | tee test-output.txt
+          # Preserve exit code from test runner
+          exit ${PIPESTATUS[0]}
+
+      - name: Upload test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            test-output.txt
+            tests/reports/
+          retention-days: 7
+
+  shellcheck:
+    name: ShellCheck Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: Lint install.sh
+        run: shellcheck install.sh -e SC2034,SC2155,SC2086 -s bash
+        continue-on-error: true
+
+      - name: Lint test runner
+        run: shellcheck tests/run.sh -e SC2034,SC2155,SC2086 -s bash
+        continue-on-error: true
+
+      - name: Lint compiler.sh
+        run: shellcheck compiler.sh -e SC2034,SC2155,SC2086 -s bash
+        continue-on-error: true
+
+  compiler-validation:
+    name: Compiler Validation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install jq
+        run: sudo apt-get install -y jq
+
+      - name: Validate hook-defs.json
+        run: |
+          jq empty hook-defs.json
+          echo "hook-defs.json is valid JSON"
+
+      - name: Validate all bundle files
+        run: |
+          ERRORS=0
+          for f in bundles/*.json; do
+            if ! jq empty "$f" 2>/dev/null; then
+              echo "FAIL: $f is not valid JSON"
+              ERRORS=$((ERRORS + 1))
+            fi
+          done
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "$ERRORS bundle file(s) failed validation"
+            exit 1
+          fi
+          echo "All bundle files are valid JSON"
+
+      - name: Check all 11 bundles exist
+        run: |
+          MISSING=""
+          for b in forge spark scalpel sentinel prism canvas compass counsel shield cruise prime; do
+            [ -f "bundles/$b.json" ] || MISSING="$MISSING $b"
+          done
+          if [ -n "$MISSING" ]; then
+            echo "Missing bundles:$MISSING"
+            exit 1
+          fi
+          echo "All 11 bundles present"
+
+      - name: Make compiler executable
+        run: chmod +x compiler.sh
+
+      - name: Run compiler
+        run: ./compiler.sh
+
+      - name: Validate compiled plugin structure
+        run: |
+          ERRORS=0
+          for plugin in dist/plugins/*/; do
+            name=$(basename "$plugin")
+            # plugin.json must exist and be valid JSON
+            if [ ! -f "$plugin/.claude-plugin/plugin.json" ]; then
+              echo "FAIL: $name missing plugin.json"
+              ERRORS=$((ERRORS + 1))
+              continue
+            fi
+            jq empty "$plugin/.claude-plugin/plugin.json" || { echo "FAIL: $name plugin.json invalid"; ERRORS=$((ERRORS + 1)); }
+            # hooks.json must be valid JSON if present
+            if [ -f "$plugin/hooks/hooks.json" ]; then
+              jq empty "$plugin/hooks/hooks.json" || { echo "FAIL: $name hooks.json invalid"; ERRORS=$((ERRORS + 1)); }
+              # Must not use CLAUDE_PROJECT_DIR
+              if jq -r '.. | strings | select(contains("CLAUDE_PROJECT_DIR"))' "$plugin/hooks/hooks.json" | grep -q .; then
+                echo "FAIL: $name hooks.json uses CLAUDE_PROJECT_DIR instead of CLAUDE_PLUGIN_ROOT"
+                ERRORS=$((ERRORS + 1))
+              fi
+            fi
+          done
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "$ERRORS validation error(s)"
+            exit 1
+          fi
+          echo "All compiled plugins valid"
+
+  # ===========================================================================
+  # SKILL REGISTRATION CHECK — posts PR comment for unregistered skills
+  # ===========================================================================
+  skill-registration:
+    name: Skill Registration Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect unregistered skills/agents
+        id: check
+        run: |
+          # Collect all registered paths from both manifests
+          REGISTERED=""
+          for mf in portable.manifest internal.manifest; do
+            [ -f "$mf" ] || continue
+            while IFS= read -r line; do
+              line="${line%%#*}"
+              line="$(echo "$line" | xargs)"
+              [ -z "$line" ] && continue
+              path=$(echo "$line" | awk '{print $2}')
+              [ -n "$path" ] && REGISTERED="${REGISTERED}${path}\n"
+            done < "$mf"
+          done
+
+          # Find new agent/skill files in this PR's diff
+          UNREGISTERED=""
+          COUNT=0
+          CHANGED_FILES=$(git diff --name-only --diff-filter=A origin/main...HEAD 2>/dev/null || echo "")
+
+          for f in $CHANGED_FILES; do
+            case "$f" in
+              agents/*.md)
+                rel="$f"
+                if ! printf '%b' "$REGISTERED" | grep -qxF "$rel"; then
+                  UNREGISTERED="${UNREGISTERED}${rel}\n"
+                  COUNT=$((COUNT + 1))
+                fi
+                ;;
+              skills/*/SKILL.md)
+                # Extract skills/dirname
+                dir=$(dirname "$f")
+                rel="$dir"
+                # Skip railway sub-skills
+                case "$rel" in skills/railway/*) continue ;; esac
+                if ! printf '%b' "$REGISTERED" | grep -qxF "$rel"; then
+                  UNREGISTERED="${UNREGISTERED}${rel}\n"
+                  COUNT=$((COUNT + 1))
+                fi
+                ;;
+            esac
+          done
+
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -gt 0 ]; then
+            # Write to file for the comment step (multiline safe)
+            printf '%b' "$UNREGISTERED" > /tmp/unregistered.txt
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Post PR comment for unregistered items
+        if: steps.check.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ITEMS=$(cat /tmp/unregistered.txt)
+          COUNT="${{ steps.check.outputs.count }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+
+          # Build the list with checkboxes and bundle recommendations
+          ITEM_LIST=""
+          BUNDLE_RECS=""
+          while IFS= read -r item; do
+            [ -z "$item" ] && continue
+            ITEM_LIST="${ITEM_LIST}| \`${item}\` | ⬜ Customer-facing | ⬜ Internal |\n"
+
+            # Try to recommend a bundle based on category_bundle_map
+            if [ -f "compliance.json" ]; then
+              # Find which install.sh category this item would fit
+              ITEM_CAT=""
+              for cat in core strategy development quality operations hooks guardrails railway superpowers research consulting observability; do
+                CAT_ITEMS=$(sed -n "/get_category_items/,/^}/p" install.sh \
+                  | grep "${cat})" -A1 \
+                  | grep 'echo "' \
+                  | sed 's/.*echo "//;s/".*//' || true)
+                # Check if similar items are in this category
+                case "$item" in
+                  agents/*)
+                    # Agents: match if this category has agent entries
+                    if echo "$CAT_ITEMS" | tr ' ' '\n' | grep -q "^agents/"; then
+                      ITEM_CAT="$cat"
+                      break
+                    fi
+                    ;;
+                  skills/*)
+                    # Skills: match if the item's basename appears in category items
+                    SKILL_NAME=$(basename "$item")
+                    if echo "$CAT_ITEMS" | tr ' ' '\n' | grep -qF "skills/$SKILL_NAME"; then
+                      ITEM_CAT="$cat"
+                      break
+                    fi
+                    ;;
+                esac
+              done
+
+              if [ -n "$ITEM_CAT" ]; then
+                BUNDLES=$(python3 -c "
+          import json
+          with open('compliance.json') as f:
+              c = json.load(f)
+          m = c.get('category_bundle_map', {})
+          bundles = m.get('$ITEM_CAT', [])
+          print(', '.join(bundles) if bundles else 'none — may need a new bundle')
+          " 2>/dev/null || echo "unknown")
+                BUNDLE_RECS="${BUNDLE_RECS}| \`${item}\` | ${ITEM_CAT} | **${BUNDLES}** |\n"
+              fi
+            fi
+          done < /tmp/unregistered.txt
+
+          BUNDLE_TABLE=""
+          if [ -n "$BUNDLE_RECS" ]; then
+            BUNDLE_TABLE="
+          ### Bundle recommendation
+
+          | Item | Category | Recommended bundle(s) |
+          |------|----------|-----------------------|
+          $(printf '%b' "$BUNDLE_RECS")
+
+          If no bundle fits, create a new \`bundles/<name>.json\` — see existing bundles for the schema."
+          fi
+
+          BODY="## New skill/agent needs registration
+
+          This PR adds **${COUNT} new item(s)** not yet registered in any manifest.
+
+          | Item | Customer-facing | Internal |
+          |------|----------------|----------|
+          $(printf '%b' "$ITEM_LIST")
+
+          ### What to do
+
+          **Customer-facing** (ships to users via plugins):
+          1. Add to \`portable.manifest\`
+          2. Register in \`install.sh\` (category items, label, desc, help text)
+          3. Add to the recommended bundle (see below)
+          4. Push the commit
+          ${BUNDLE_TABLE}
+
+          **Internal** (stays in source repo only):
+          1. Add to \`internal.manifest\` with a comment explaining why
+          2. Push the commit
+
+          See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md) for the full guide.
+
+          ---
+          _This check runs automatically when new agent/skill files are detected in a PR._"
+
+          # Delete previous registration comments to avoid spam
+          gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            --jq '.[] | select(.body | contains("New skill/agent needs registration")) | .id' \
+            | while read -r cid; do
+              gh api -X DELETE "repos/${{ github.repository }}/issues/comments/${cid}" 2>/dev/null || true
+            done
+
+          # Post new comment
+          gh pr comment "$PR_NUMBER" --body "$BODY"
+
+  # ===========================================================================
+  # DOCS-GAP GATE — fails when a new skill/agent/hook lacks README/GETTING-STARTED entry
+  # ===========================================================================
+  docs-gap:
+    name: Docs Gap Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run strict docs coverage check
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          chmod +x hooks/pre-pr-docs-check.sh
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          hooks/pre-pr-docs-check.sh --strict
+
+  # ===========================================================================
+  # DISCORD NOTIFICATIONS
+  # ===========================================================================
+  notify-success:
+    name: Discord — CI passed
+    needs: [mechanical-tests, shellcheck, compiler-validation, skill-registration, docs-gap]
+    if: success()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send success to Discord
+        run: |
+          DISCORD_WEBHOOK="${{ secrets.DISCORD_WEBHOOK_URL }}"
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo "No DISCORD_WEBHOOK_URL secret — skipping notification"
+            exit 0
+          fi
+
+          BRANCH="${{ github.head_ref }}"
+          SHORT_SHA="${{ github.event.pull_request.head.sha }}"
+          SHORT_SHA="${SHORT_SHA:0:7}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          AUTHOR="${{ github.actor }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+
+          DESC="**${PR_TITLE}** (\`${SHORT_SHA}\`)\n"
+          DESC+="by ${AUTHOR}\n\n"
+          DESC+="**Checks passed:** Mechanical tests, ShellCheck\n\n"
+          DESC+="[View CI run](${RUN_URL}) · [View PR](${PR_URL})"
+
+          curl -s -H "Content-Type: application/json" \
+            -d "{\"embeds\":[{\"title\":\"CI Passed — ${BRANCH}\",\"description\":\"${DESC}\",\"color\":3066993,\"footer\":{\"text\":\"Claude Agents CI\"}}]}" \
+            "${DISCORD_WEBHOOK}" || true
+
+  notify-failure:
+    name: Discord — CI failed
+    needs: [mechanical-tests, shellcheck, compiler-validation, skill-registration, docs-gap]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send failure to Discord
+        run: |
+          DISCORD_WEBHOOK="${{ secrets.DISCORD_WEBHOOK_URL }}"
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo "No DISCORD_WEBHOOK_URL secret — skipping notification"
+            exit 0
+          fi
+
+          BRANCH="${{ github.head_ref }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          AUTHOR="${{ github.actor }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+
+          DESC="**${PR_TITLE}**\n"
+          DESC+="by ${AUTHOR}\n\n"
+          DESC+="[View CI logs](${RUN_URL}) · [View PR](${PR_URL})"
+
+          curl -s -H "Content-Type: application/json" \
+            -d "{\"embeds\":[{\"title\":\"CI Failed — ${BRANCH}\",\"description\":\"${DESC}\",\"color\":15158332,\"footer\":{\"text\":\"Claude Agents CI\"}}]}" \
+            "${DISCORD_WEBHOOK}" || true

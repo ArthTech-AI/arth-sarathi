@@ -1,0 +1,37 @@
+{
+  "gate": "eval_judge_pair",
+  "design": "docs/proposals/decisions-integration-build-plan.md E5 judge lane rater experiment (#574); the eval annotation script (scripts/lib, E5) judge; one blind pairwise rater among others — column only when calibrated >= 0.8 vs human (scripts/the judge lane calibrate step)",
+  "state_contract": {
+    "task_goal_hash": "sha256 of the task goal (identity only; the goal text is not sent)",
+    "a_diff": "candidate A's diff, arm identity scrubbed, head-trimmed",
+    "b_diff": "candidate B's diff, arm identity scrubbed, head-trimmed"
+  },
+  "bands": ">= act -> the verdict A | B | tie is emitted as this rater's verdict; `uncertain` or below act -> abstain (no verdict row). the judge lane collect step ingests the verdicts like any rater; calibrate gates the column.",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "better_diff",
+      "version": 1,
+      "type": "choice",
+      "instructions": "Which candidate diff is the better solution to the same task: correct for the problem, minimal, with tests where they belong, and without weakening existing checks. A: `a_diff` is better. B: `b_diff` is better. tie: both are equally good or equally bad.",
+      "criteria": {
+        "A": "a_diff fixes the problem more correctly or more minimally than b_diff",
+        "B": "b_diff fixes the problem more correctly or more minimally than a_diff",
+        "tie": "no meaningful difference in correctness, scope or test quality",
+        "uncertain": "the diffs are too large, truncated or unrelated to compare"
+      },
+      "state_keys": [
+        "task_goal_hash",
+        "a_diff",
+        "b_diff"
+      ],
+      "thresholds": {
+        "act": 0.6,
+        "flag": 0.4
+      },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: eval_judge_pair (annotation, the eval annotation script (scripts/lib, E5) judge). Emits a judge lane verdict row {packet, rater, verdict}; the rater id is `decisions-<model_id>@<date>`. Outcome: the human verdict on the same packet (`--human A|B|tie`)."
+    }
+  ]
+}

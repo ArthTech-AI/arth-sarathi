@@ -1,0 +1,15 @@
+{
+  "question_id": "route_protected_path",
+  "version": 1,
+  "type": "noul",
+  "instructions": "Acting on this message would touch a protected path: authentication or authorization, payment or billing logic, secrets and credentials, a production database or its schema, a CI/CD pipeline, or infrastructure and deployment configuration. Naming one of these as the SUBJECT of a read-only question does not count - the request must change or operate on it.",
+  "criteria": {},
+  "examples": {
+    "true": "`rotate the Stripe webhook secret`, `add a column to the users table in prod`, `fix the login redirect in the auth handler`, `the deploy pipeline is pushing the wrong image`",
+    "false": "`explain how our auth flow works`, `rename a variable in the report formatter`, `write tests for the CSV parser`"
+  },
+  "state_keys": ["user_message", "has_active_goal", "has_active_autopilot", "project", "org"],
+  "thresholds": { "act": 0.7, "flag": 0.3 },
+  "target": 0.9,
+  "notes": "R2 (decisions-integration-build-plan Phase R): asked in the SAME request as hooks/decisions/route.json via hooks/decisions/route-router.json, only when ARTH_ROUTER_URL is set; sent to the Arth Router as task.context.protected_path (a JSON bool). noul convention (decisions-guard section 5): the answer is a probability with no confidence field, so act/flag are probability thresholds on the claim itself, not confidence floors - the helper sends true at/above act (0.7), false at/below flag (0.3) and sends NOTHING in between. The protected-path list is the same one the shared rubric's domain-sensitivity.json and this hook's route-risk.json `high` row name, so the three agree on what `protected` means. Router effect: true => quality floor + effort floor, whatever the task type; false is recorded and changes nothing. Outcome label: R3."
+}

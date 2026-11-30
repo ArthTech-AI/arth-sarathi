@@ -1,0 +1,34 @@
+{
+  "name": "shield",
+  "description": "Safety guardrails: bash guards, edit protection, session bootstrap, opt-in compliance extensions",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [],
+  "skills": [
+    "skills/extensions-list",
+    "skills/extensions-enable",
+    "skills/extensions-disable",
+    "skills/extensions-waive",
+    "skills/extensions-status",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup",
+    "pre-bash-guard",
+    "pre-edit-guard",
+    "session-bootstrap",
+    "triage-router",
+    "decisions-route-outcome",
+    "session-end"
+  ],
+  "extensions": [
+    "security/baseline",
+    "testing/property-based",
+    "compliance/soc2",
+    "compliance/hipaa"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

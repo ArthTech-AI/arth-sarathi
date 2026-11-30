@@ -1,0 +1,110 @@
+# verified: 2026-09-19 — LM Studio local server default port 1234, live liveness
+# checks (GET /v1/chat/completions + GET /api/v0/models) against a real instance.
+# Same models as qwen-ollama, different runtime ⇒ separate file (proposal §3a: "same model,
+# two hostings/runtimes = two provider files"). Neither is privileged.
+# CATALOG CORRECTION (2026-09-19): this file previously also listed
+# `qwen3-coder-30b-a3b` — never downloaded on a real LM Studio instance;
+# GET /v1/models on this machine lists only qwen2.5-coder-7b-instruct,
+# qwen/qwen3.6-27b, qwen/qwen3-4b, and an embeddings model. Removed rather
+# than guessed at — "do not invent entries" (same principle as the
+# qwen-fireworks.yml catalog-drift note: a descriptor entry is only ever
+# added from a live-verified id, never assumed from a naming pattern).
+name: qwen-lmstudio
+kind: model-provider
+wire: openai-compatible
+hosting: local
+endpoint: http://localhost:1234/v1
+anthropic_wire:                     # verified live 2026-09-19 — LM Studio answers the Anthropic Messages API here; accepts and ignores every extra Claude Code field; count_tokens answers HTTP 200 with a non-Anthropic error body, so the router never forwards it.
+  messages_url: http://localhost:1234/v1/messages
+  auth_header: none
+  strip_fields: []
+  count_tokens: false
+outage_fallback: qwen-api           # W2 combo C: local runtime down ⇒ transient route-around to the
+                                    # API hosting of the same model family. NOT deprecation fallback.
+models:
+  qwen2.5-coder-7b-instruct:        # live-verified id (LM Studio ids are repo/quant-derived, not
+                                    # Ollama tags — GET /v1/models on this machine confirms it).
+    #
+    # NOT ELIGIBLE FOR AN EXECUTION LANE — generation, not size, and not
+    # fixable by tuning. This model emits CORRECT tool-call JSON as plain
+    # TEXT instead of routing it through the tool-call channel, so Claude
+    # Code answers "DONE" having changed nothing. Measured 2026-09-20 at
+    # 98304 ctx: the raw API probe passed tool_use, multi-turn Edit AND
+    # streamed input_json_delta, and the same model in the real harness made
+    # zero tool calls and left the file untouched. The whole qwen2.5 family
+    # fails this way (published 7-model agent test: 4/4 failures, while
+    # qwen3:8b passed at half the size). Kept listed because the runtime
+    # serves it and one-shot use is fine; `tier_hint` is deliberately NOT
+    # execution.
+    model_id_dated: TBD-verify
+    tier_hint: one-shot
+    context_window: 32768           # live-verified via GET /api/v0/models (loaded_context_length) —
+                                    # and BELOW THE USABLE FLOOR for an agentic lane: Claude Code's
+                                    # own preamble is ~36,778 tokens, so a 32768 load cannot start at
+                                    # all (500 n_keep: 36778 >= n_ctx: 32768). Load 98304. —
+                                    # NOT fixed: this runtime's JIT-load has been observed loading
+                                    # this same id at 8192 at other times (well under this value);
+                                    # `provider-registry.sh liveness qwen-lmstudio` re-checks the
+                                    # ACTUAL loaded context every run and refuses the lane
+                                    # (context_too_small) when it comes up short — never trust this
+                                    # field alone for this hosting.
+    pricing:
+      input: 0.0
+      output: 0.0
+      cache_read: 0.0
+    supports:
+      tool_use: true                # live-verified 2026-09-19 on the ANTHROPIC wire with a
+                                    # Claude-Code-shaped request (20 tools, system prompt as
+                                    # cache_control'd blocks): correct tool picked, a tool_result
+                                    # second turn produced a valid Edit call, and a streamed tool
+                                    # call assembled from input_json_delta parsed clean.
+      prompt_caching: false
+      streaming: true               # live-verified: message_start → content_block_start/delta/stop
+                                    # → message_delta → message_stop, in that order.
+      system_prompt: true
+      count_tokens: false           # LM Studio has NO /v1/messages/count_tokens. It answers
+                                    # HTTP **200** with {"error":"Unexpected endpoint or method"} —
+                                    # a status-code-only check reads that as success (it fooled this
+                                    # author once). Any probe MUST parse the body, not the status.
+                                    #
+                                    # And the body is NOT Anthropic-shaped anywhere. Re-verified
+                                    # live 2026-09-20 with an identical POST to all three runtimes:
+                                    #   LM Studio  HTTP 200  {"error": "<plain string>"}
+                                    #   Fireworks  HTTP 404  {"error": {"message":…,"code":"NOT_FOUND"}}
+                                    #                        — an OPENAI-shaped error object
+                                    #   Ollama     HTTP 404  "404 page not found"  (not JSON at all)
+                                    # Three runtimes, three shapes, none of them Anthropic's
+                                    # {"type":"error","error":{…}} envelope. So code that reaches
+                                    # this path must not assume an Anthropic error body just because
+                                    # the REQUEST was Anthropic-shaped — the request wire says
+                                    # nothing about the error wire. provider_registry is immune by
+                                    # construction: _post() raises _TransportError off `e.code`
+                                    # alone and never parses an error body.
+
+  qwen/qwen3.6-27b:                 # live-verified id; loads in ~21 s, 16.08 GB resident.
+    #
+    # THE VERIFIED LOCAL EXECUTION LANE. Proven end to end 2026-09-20: the
+    # real `claude` CLI, pointed at this model at 98304 ctx, used the Edit
+    # tool and actually changed the file (`def deduct` -> `def deduct_credits`),
+    # twice, in two fresh directories. This is the only local model here
+    # verified in the HARNESS rather than only against the API.
+    model_id_dated: TBD-verify
+    tier_hint: execution
+    context_window: 98304           # THE FLOOR, not a preference. Claude Code's system prompt +
+                                    # tool schemas are ~36,778 tokens before any user content, so a
+                                    # 32768 load cannot start (500 n_keep: 36778 >= n_ctx: 32768);
+                                    # 65536 leaves only ~27k of working room. Load explicitly —
+                                    # `lms unload <id> && lms load <id> --context-length 98304` —
+                                    # and note the UNLOAD is required: `lms load` on a resident
+                                    # model makes a second instance `<id>:2` while the plain id
+                                    # keeps serving the old small context, reporting success.
+    pricing:
+      input: 0.0
+      output: 0.0
+      cache_read: 0.0
+    supports:
+      tool_use: true                # live-verified 2026-09-19, same Claude-Code-shaped request.
+      prompt_caching: false
+      streaming: true
+      system_prompt: true
+      count_tokens: false           # runtime-wide, see above.

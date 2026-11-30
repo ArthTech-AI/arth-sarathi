@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "note": "US-1 probe outcome per runtime: A (System One path works), B (logprobs adapter), C (unsupported). pending = the probe has not been run, so Local is not offered.",
+  "lmstudio": "B",
+  "ollama": "pending"
+}

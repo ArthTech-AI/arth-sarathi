@@ -1,0 +1,22 @@
+{
+  "name": "atlas",
+  "description": "Research + knowledge: topic wikis, deep explore, codebase search",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/explore-light.md"
+  ],
+  "skills": [
+    "skills/_lib",
+    "skills/explore.md",
+    "skills/wiki-knowledge-base",
+    "skills/kb-architecture-diagram"
+  ],
+  "hooks": [
+    "kb-diagram-refresh"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

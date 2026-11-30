@@ -1,0 +1,15 @@
+{
+  "question_id": "setup_probe",
+  "version": 1,
+  "type": "choice",
+  "instructions": "Does the state describe a healthy setup probe? healthy: the probe field says ok. broken: the probe field says a failure. Anything else is uncertain.",
+  "criteria": {
+    "healthy": "state.probe == \"ok\"",
+    "broken": "state.probe names an error",
+    "uncertain": "neither is stated"
+  },
+  "state_keys": ["probe", "source"],
+  "thresholds": { "act": 0.8, "flag": 0.5 },
+  "escape_option": "uncertain",
+  "notes": "Used only by skills/decisions-setup probe-on-key-entry. One request, ~40 input tokens, well under a cent. Never used as a gate."
+}

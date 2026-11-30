@@ -1,0 +1,23 @@
+{
+  "gate": "implement_mode + autopilot_classify (shared risk rubric)",
+  "design": ".claude/specs/decisions-selectors.md Resolution 1 / Decision (a)+(b); docs/proposals/decisions-qa-integration.md §10.2 `/implement` mode and `/autopilot` CLASSIFY",
+  "state_contract": {
+    "item": "{title, body, acceptance_criteria[]} (autopilot_classify only)",
+    "plan_tasks": "string[] — every task across every plan phase",
+    "spec_edge_cases": "string[] (implement_mode only)",
+    "touched_files | predicted_files": "[{path, kind}] kind ∈ source|test|migration|config|docs|lockfile|other",
+    "area_has_tests": "bool",
+    "migration_files_present": "bool",
+    "auth_or_payment_paths_present": "bool"
+  },
+  "bands": "each Score's act/flag is a CONFIDENCE floor. Sum of the four level indexes (0–12) is used only when every dimension's confidence >= act; otherwise today's path. implement_mode: sum <= 5 and no noul >= act → `guarded <sum>`, else `strict <sum>`; low confidence → `auto`. autopilot_classify: 0–5 `proceed`, 6–8 `notice`, 9–10 `ask`, 11–12 `refuse`; low confidence → `manual`.",
+  "notes": "This index lists the five shared question FILES; the gate bundles (implement/mode.json, autopilot/classify.json) reference the same files by relative path so both gates log the same question_hash per id. The loader (decisions.py _load_question_object) resolves string entries relative to the bundle's directory and does not nest bundles — hence one file per question, never a bundle inside a bundle. Never symlink (plugin compiler rsync --no-links) and never copy (question_hash drift).",
+  "target": 0.9,
+  "questions": [
+    "blast-radius.json",
+    "reversibility.json",
+    "confidence.json",
+    "domain-sensitivity.json",
+    "requires-migration.json"
+  ]
+}

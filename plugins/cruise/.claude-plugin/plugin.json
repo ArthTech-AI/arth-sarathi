@@ -1,0 +1,8 @@
+{
+  "name": "cruise",
+  "description": "Autonomous orchestration: /goal (single objective, fast) and /autopilot (backlog, rigorous). Requires forge+scalpel+sentinel.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arth AI"
+  }
+}

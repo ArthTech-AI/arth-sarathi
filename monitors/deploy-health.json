@@ -1,0 +1,15 @@
+{
+  "name": "deploy-failure-watcher",
+  "description": "Wake /sre agent when a deploy fails or service crashes — auto-remediation loop",
+  "trigger": "webhook",
+  "endpoint": "/webhooks/deploy-status",
+
+  "SECURITY": "Configure a webhook secret on your deploy platform. Set webhook_secret to the shared secret — the Monitor runtime validates the signature before invoking the skill. Without this, any actor who knows the endpoint URL can trigger /sre debug with arbitrary arguments.",
+  "webhook_secret": "${DEPLOY_WEBHOOK_SECRET}",
+
+  "SETUP": "Adapt $.status field values to your deploy platform's webhook payload schema. Railway: 'FAILED'/'CRASHED'. Vercel: 'ERROR'. Render: 'deploy_failed'. Fly.io: 'failed'. Adjust $.service_name to your platform's service identifier field.",
+  "filter": "$.status == 'FAILED' OR $.status == 'CRASHED' OR $.status == 'ERROR'",
+
+  "skill": "sre",
+  "args": "debug {{$.service_name}} — deploy status: {{$.status}}"
+}

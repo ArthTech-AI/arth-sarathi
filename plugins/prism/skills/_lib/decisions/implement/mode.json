@@ -1,0 +1,22 @@
+{
+  "gate": "implement_mode",
+  "design": ".claude/specs/decisions-selectors.md 2.1 (#562); decisions-guard.md §11",
+  "state_contract": {
+    "plan_tasks": "string[]",
+    "spec_edge_cases": "string[]",
+    "touched_files": "[{path, kind}]",
+    "area_has_tests": "bool",
+    "migration_files_present": "bool",
+    "auth_or_payment_paths_present": "bool"
+  },
+  "bands": "see ../shared/risk-rubric.json. Enforce only moves the `[recommended]` marker in Step 1b's AskUserQuestion and appends `Arth Decisions: <sum>/12`; the option list is a CONTRACT. Explicit --no-redteam/--redteam-once/--redteam-strict bypass the gate.",
+  "target": 0.9,
+  "questions": [
+    "../shared/blast-radius.json",
+    "../shared/reversibility.json",
+    "../shared/confidence.json",
+    "../shared/domain-sensitivity.json",
+    "../shared/requires-migration.json",
+    "../shared/touches-auth-or-payment.json"
+  ]
+}

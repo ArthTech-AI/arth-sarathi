@@ -1,0 +1,22 @@
+{
+  "question_id": "touches_auth_or_payment",
+  "version": 1,
+  "type": "noul",
+  "instructions": "A touched file or a plan task changes authentication, authorization, session handling, or payment/billing code — not merely mentions the words in prose.",
+  "criteria": {},
+  "examples": {
+    "true": "touched_files has `backend/app/auth/middleware.py`, or a task reads `add Stripe refund webhook handler`",
+    "false": "a plan that says `no auth changes` and touches only `frontend/src/components/Table.tsx`"
+  },
+  "state_keys": [
+    "plan_tasks",
+    "touched_files",
+    "auth_or_payment_paths_present"
+  ],
+  "thresholds": {
+    "act": 0.7,
+    "flag": 0.3
+  },
+  "target": 0.9,
+  "notes": "Gate id: implement_mode. Any noul >= act forces the Strict recommendation regardless of the sum."
+}

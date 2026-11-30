@@ -1,0 +1,67 @@
+# Extension Points — project-side fill file (spec v1)
+# Place at:
+#   - .claude/agents/<agent-name>.extensions.yml      (for agents)
+#   - .claude/skills/<skill-name>/extensions.yml      (for skills)
+#
+# This file is read at install-time (for frontmatter_override / skip_section types)
+# and at runtime by Claude (for prompt_prefix / list_append / command_override types).
+#
+# See ~/.claude-agents/docs/extension-points.md for the full spec.
+# See ~/.claude-agents/agents/ops.md for an example of an agent that declares extension points.
+
+spec_version: 1
+
+# Optional: pin the upstream commit you reviewed when writing these extensions.
+# install.sh --validate-extensions will warn if upstream has drifted significantly
+# from this pin (so you know to re-review for new/removed extension points).
+# upstream_pinned_at: f86f97c
+
+extensions:
+  # ─────────────────────────────────────────────────────────────────────
+  # Example 1 — frontmatter_override
+  # Replace the agent's `model:` frontmatter value at install time.
+  # The value below rewrites `model: sonnet` to `model: haiku` in the rendered agent.
+  # ─────────────────────────────────────────────────────────────────────
+  model_choice: haiku
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Example 2 — prompt_prefix
+  # Prose substituted at every `{{ext:pre_test_hook}}` marker in the agent body.
+  # Keep this short and specific — it's prepended to a section, not the entire prompt.
+  # ─────────────────────────────────────────────────────────────────────
+  pre_test_hook: |
+    Project-specific: the agent service uses `venv/` (not `.venv/` like backend).
+    Activate with `source venv/bin/activate` from `agent/` before running its tests.
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Example 3 — skip_section
+  # Remove an upstream section at install time. Use when your project's CLAUDE.md
+  # is the authoritative source for the information and upstream's generic detection
+  # is redundant. Boolean (true = skip; default false = keep the section).
+  # ─────────────────────────────────────────────────────────────────────
+  skip_default_service_patterns: true
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Example 4 — list_append (illustrative — not declared by ops.md)
+  # Append entries to a list defined upstream.
+  # ─────────────────────────────────────────────────────────────────────
+  # additional_test_files:
+  #   - tests/integration/voice-pipeline-test.py
+  #   - tests/regression/billing-edge-cases.py
+
+  # ─────────────────────────────────────────────────────────────────────
+  # Example 5 — command_override (illustrative — not declared by ops.md)
+  # Replace a default command/path. Use sparingly — most belong in CLAUDE.md tables.
+  # ─────────────────────────────────────────────────────────────────────
+  # backend_test_cmd: "pytest -m 'not slow' --tb=short"
+
+# ─────────────────────────────────────────────────────────────────────────
+# Forbidden patterns (will be flagged by install.sh --validate-extensions in v2):
+#
+#  ✗ Absolute paths: hardcoding /Users/<name>/... makes this file machine-specific.
+#                    Use relative paths or {{project_root}}.
+#  ✗ Secrets:        belong in .env.local, never in extensions.yml.
+#  ✗ Orphan keys:    every key here must match an `extension_points:` id declared
+#                    in upstream. Run `install.sh --validate-extensions` to check.
+#  ✗ Re-declaring extension_points: projects fill points, they don't declare them.
+# ─────────────────────────────────────────────────────────────────────────

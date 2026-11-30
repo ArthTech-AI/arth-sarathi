@@ -1,0 +1,8 @@
+{
+  "name": "router",
+  "description": "Arth Router + decision layer: plan/credit-aware routing decisions with cost governance, and the Arth Decisions setup (decisions-setup) behind /arth-setup's decisions product. Setup, operations, and the triage fast path.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arth AI"
+  }
+}

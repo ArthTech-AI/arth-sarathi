@@ -1,0 +1,34 @@
+{
+  "name": "prism",
+  "description": "Deep QA: multi-agent testing, baseline tracking, incident analysis",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/qa.md",
+    "agents/qa-e2e.md",
+    "agents/qa-e2e-gen.md",
+    "agents/qa-visual.md",
+    "agents/qa-ios.md",
+    "agents/qa-domain.md",
+    "agents/qa-challenger.md",
+    "agents/qa-baseline-updater.md",
+    "agents/qa-test-promoter.md",
+    "agents/completion-verifier.md"
+  ],
+  "skills": [
+    "skills/qa",
+    "skills/qa-learn",
+    "skills/qa-incident",
+    "skills/tech-debt",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup",
+    "post-test-summary",
+    "post-diff-test-compare"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

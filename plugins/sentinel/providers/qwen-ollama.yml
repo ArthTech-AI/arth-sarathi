@@ -1,0 +1,53 @@
+# verified: 2026-08-16 — Ollama default port 11434; model tags are Ollama library tags.
+# hosting: local ⇒ no auth_env, zero pricing, prompt_caching false (proposal §3a table).
+name: qwen-ollama
+kind: model-provider
+wire: openai-compatible
+hosting: local
+endpoint: http://localhost:11434/v1
+anthropic_wire:                     # verified live 2026-09-19 — Ollama 0.32.7 answers the Anthropic Messages API here; accepts and ignores every extra Claude Code field; no count_tokens (404).
+  messages_url: http://localhost:11434/v1/messages
+  auth_header: none
+  strip_fields: []
+  count_tokens: false
+outage_fallback: qwen-api           # W2 combo C: local runtime down ⇒ transient route-around to the
+                                    # API hosting of the same model family. NOT deprecation fallback.
+models:
+  "qwen2.5-coder:7b":               # quoted — the tag contains a colon
+    #
+    # NOT ELIGIBLE FOR AN EXECUTION LANE — see the same entry in
+    # qwen-lmstudio.yml for the measurement. The qwen2.5 family emits correct
+    # tool-call JSON as plain TEXT rather than as a tool call, so the agent
+    # reports success having changed nothing; a published 7-model agent test
+    # failed it 4/4 while qwen3:8b passed at half the size. Generation, not
+    # parameter count — a bigger qwen2.5 does not fix it.
+    model_id_dated: "qwen2.5-coder:7b"   # local tags are the pin; no dated snapshot concept
+    tier_hint: one-shot
+    context_window: 32768           # verify: depends on the Modelfile num_ctx actually loaded.
+                                    # BELOW THE AGENTIC FLOOR regardless: Claude Code's preamble is
+                                    # ~36,778 tokens, so num_ctx must be 98304. Ollama SILENTLY
+                                    # truncates from the beginning past num_ctx — no error, no
+                                    # warning — so an under-set value loses the agent's own
+                                    # instructions instead of failing loudly.
+    pricing:
+      input: 0.0
+      output: 0.0
+      cache_read: 0.0
+    supports:
+      tool_use: true                # verify with the tool_use probe before trusting an execution lane
+      prompt_caching: false         # §3a: local hosting has no prompt caching
+      streaming: true
+      system_prompt: true
+  "qwen3-coder:30b-a3b":
+    model_id_dated: "qwen3-coder:30b-a3b"   # verify: exact tag as published in the Ollama library
+    tier_hint: execution
+    context_window: 262144          # verify: advertised; the context probe reports what was actually verified
+    pricing:
+      input: 0.0
+      output: 0.0
+      cache_read: 0.0
+    supports:
+      tool_use: true                # verify
+      prompt_caching: false
+      streaming: true
+      system_prompt: true

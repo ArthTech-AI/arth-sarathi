@@ -1,0 +1,31 @@
+{
+  "gate": "fix_review",
+  "design": ".claude/specs/decisions-selectors.md 2.3 / Decision (e); decisions-guard.md §11; skills/fix/SKILL.md Step 4b",
+  "state_contract": {
+    "reviewer_1_output": "fix-reviewer's full output (tail-trimmed)"
+  },
+  "bands": ">= act (0.3) → `spawn_attacker` (qa-attacker runs, sequentially in enforce); below → `skip_attacker`. Shadow keeps today's parallel spawn (old_decision `spawn`).",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "first_review_found_blocking_issue",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`reviewer_1_output` reports at least one finding the reviewer marks as blocking, critical, high, must-fix, or a verdict of FAIL / changes requested.",
+      "criteria": {},
+      "examples": {
+        "true": "a finding labelled `[HIGH] refund path skips the ledger write` or `Verdict: FAIL`",
+        "false": "only nits and style notes with `Verdict: PASS`, or `No blocking issues found`"
+      },
+      "state_keys": [
+        "reviewer_1_output"
+      ],
+      "thresholds": {
+        "act": 0.3,
+        "flag": 0.1
+      },
+      "target": 0.9,
+      "notes": "Gate id: fix_review. Deliberately low act (0.3): skipping the attacker is the downgrade direction and needs >= 0.9 precision before enforce. Outcome: whether qa-attacker (when spawned) found a blocking issue."
+    }
+  ]
+}

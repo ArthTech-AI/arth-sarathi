@@ -1,0 +1,21 @@
+{
+  "sarathi_version": "1.0.1",
+  "claude_code_min": "2.1.154",
+  "intelligence_digest": null,
+  "macos": null,
+  "linux": null,
+  "tested_date": "2026-11-29",
+  "run_ids": [],
+  "git_host": "your git host, through git",
+  "declared_host_classes": [
+    "your git host, through gh",
+    "the Railway API",
+    "your OTEL endpoint",
+    "health URLs in your CLAUDE.md",
+    "the Online provider for Arth Decisions",
+    "a routing service URL",
+    "api.anthropic.com",
+    "the model provider you pick",
+    "a team service URL"
+  ]
+}

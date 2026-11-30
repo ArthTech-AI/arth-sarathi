@@ -1,0 +1,8 @@
+{
+  "name": "scalpel",
+  "description": "Surgical bug fixing: targeted fixes, CI repair, issue triage",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arth AI"
+  }
+}

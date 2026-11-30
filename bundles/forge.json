@@ -1,0 +1,46 @@
+{
+  "name": "forge",
+  "description": "Full development workflow: plan, build, test, ship",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/architect.md",
+    "agents/product-manager.md",
+    "agents/python-backend.md",
+    "agents/frontend.md",
+    "agents/qa.md",
+    "agents/code-reviewer.md",
+    "agents/troubleshooter.md",
+    "agents/performance.md"
+  ],
+  "skills": [
+    "skills/planning",
+    "skills/implementation-plan",
+    "skills/implement",
+    "skills/qa",
+    "skills/pr",
+    "skills/ship",
+    "skills/precheck",
+    "skills/revert-check",
+    "skills/review-pr",
+    "skills/perf",
+    "skills/tech-debt",
+    "skills/docs",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup",
+    "triage-router",
+    "decisions-route-outcome",
+    "post-test-summary",
+    "escalation-guard",
+    "session-summary",
+    "pre-task-context",
+    "post-edit-lint",
+    "post-merge-cleanup"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

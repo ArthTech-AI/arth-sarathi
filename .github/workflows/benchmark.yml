@@ -1,0 +1,172 @@
+name: Benchmark — Regression Gate
+
+# Runs the toolkit-claude-upgrade benchmark harness against the current baseline
+# whenever agents, skills, hooks, model-policy, or the installer change. Fails
+# the PR on:
+#   - >5% SC-1 cost regression vs baseline (configurable via --cost-tolerance)
+#   - ANY SC-3 regression (a regression-pass item that was passing in baseline
+#     now failing in the candidate)
+#
+# Posts the gate verdict as a PR comment. Uses the Anthropic Batch API (50% off)
+# by setting CLAUDE_USE_BATCH=1 for the harness — the harness itself decides
+# per-item whether batch mode is viable.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'agents/**'
+      - 'skills/**'
+      - 'hooks/**'
+      - 'model-policy.yml'
+      - 'install.sh'
+      - 'tests/benchmark/**'
+      - '.github/workflows/benchmark.yml'
+
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  benchmark:
+    name: Benchmark Regression Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Batch API: 50% off. The harness falls back to sync for items that can't
+      # be batched (interactive skills, multi-turn prompts).
+      CLAUDE_USE_BATCH: "1"
+      # Tolerance for SC-1 cost delta — 5% by default, tightened in release PRs.
+      COST_TOLERANCE: "0.05"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for ANTHROPIC_API_KEY
+        id: key
+        run: |
+          if [ -z "${{ secrets.ANTHROPIC_API_KEY }}" ]; then
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip (no API key configured)
+        if: steps.key.outputs.has_key == 'false'
+        run: |
+          echo "::warning::ANTHROPIC_API_KEY secret not set — skipping benchmark."
+          echo "Add the secret at Settings → Secrets → Actions to enable."
+          exit 0
+
+      - name: Install tooling
+        if: steps.key.outputs.has_key == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq python3
+          # Install Claude Code CLI (prefer pinned version if available)
+          curl -fsSL https://claude.ai/install.sh | bash || true
+          claude --version 2>/dev/null || echo "::warning::claude CLI not available — harness may run in dry-run mode"
+
+      - name: Locate baseline
+        id: baseline
+        if: steps.key.outputs.has_key == 'true'
+        run: |
+          # Prefer tests/benchmark/baseline.json; fall back to the placeholder.
+          if [ -f tests/benchmark/baseline.json ]; then
+            echo "path=tests/benchmark/baseline.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No baseline.json found — using placeholder. Regressions cannot be measured against a zero baseline."
+            echo "path=tests/benchmark/baseline.placeholder.json" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run benchmark harness
+        if: steps.key.outputs.has_key == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          chmod +x tests/benchmark/*.sh
+          cd "$GITHUB_WORKSPACE"
+          ./tests/benchmark/run.sh --out=tests/benchmark/candidate.json 2>&1 \
+            | tee benchmark-output.txt
+
+      - name: Run regression gate
+        id: gate
+        if: steps.key.outputs.has_key == 'true'
+        run: |
+          chmod +x tests/benchmark/gate.sh
+          set +e
+          tests/benchmark/gate.sh \
+            "${{ steps.baseline.outputs.path }}" \
+            tests/benchmark/candidate.json \
+            --cost-tolerance=${COST_TOLERANCE} \
+            | tee gate-output.txt
+          gate_rc=${PIPESTATUS[0]}
+          set -e
+
+          # Extract the GATE_SUMMARY json line for the PR comment step
+          summary_line=$(grep '^GATE_SUMMARY=' gate-output.txt | tail -1 | sed 's/^GATE_SUMMARY=//')
+          # Use a delimiter to safely pass multi-char json
+          {
+            echo "summary<<GATEEOF"
+            echo "$summary_line"
+            echo "GATEEOF"
+            echo "rc=$gate_rc"
+          } >> "$GITHUB_OUTPUT"
+
+          exit "$gate_rc"
+
+      - name: Upload artifacts
+        if: always() && steps.key.outputs.has_key == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results-${{ github.run_id }}
+          path: |
+            tests/benchmark/candidate.json
+            benchmark-output.txt
+            gate-output.txt
+          retention-days: 14
+
+      - name: Post PR comment
+        if: always() && steps.key.outputs.has_key == 'true' && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            let summary = {};
+            try {
+              const raw = `${{ steps.gate.outputs.summary }}`.trim();
+              summary = raw ? JSON.parse(raw) : {};
+            } catch (e) {
+              core.warning(`Failed to parse gate summary: ${e.message}`);
+            }
+
+            const verdict = summary.pass ? '✅ PASS' : '❌ FAIL';
+            const costDelta = typeof summary.cost_delta_pct === 'number'
+              ? `${summary.cost_delta_pct > 0 ? '+' : ''}${summary.cost_delta_pct.toFixed(2)}%`
+              : 'n/a';
+
+            const regressions = (summary.sc3_regressions || []).map(r =>
+              `- \`${r.id}\` — ${String(r.reason || '').slice(0, 160)}`
+            ).join('\n') || '_none_';
+
+            const body = `## Benchmark Regression Gate — ${verdict}
+
+            | Metric | Baseline | Candidate | Δ |
+            |---|---|---|---|
+            | Estimated cost (USD) | \`$${(summary.baseline_cost_usd  || 0).toFixed(4)}\` | \`$${(summary.candidate_cost_usd || 0).toFixed(4)}\` | **${costDelta}** |
+            | SC-1 violation | — | — | ${summary.sc1_violation ? '❌ over ${COST_TOLERANCE*100}% tolerance' : '✓'} |
+            | SC-3 regressions | — | — | ${summary.sc3_regressions && summary.sc3_regressions.length ? `❌ ${summary.sc3_regressions.length}` : '✓'} |
+
+            **SC-3 regressions:**
+            ${regressions}
+
+            <sub>Artifacts: \`benchmark-results-${{ github.run_id }}\`. Tolerance: ${process.env.COST_TOLERANCE || '0.05'}. Tune via \`COST_TOLERANCE\` env in benchmark.yml.</sub>`;
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });

@@ -1,0 +1,157 @@
+{
+  "gate": "spawn_lane",
+  "design": "model-policy.yml gives one model + one effort per agent TYPE, so a trivial sub-task and a hard one spawn on the same lane. This gate right-sizes the lane per spawned sub-task. decisions-guard.md §11; CLAUDE.md \"Model Policy\" (POLICY is the fallback and the shadow baseline).",
+  "state_contract": {
+    "sub_task": "the text handed to the agent (its tasks / root cause + fix zone), clipped to 4,000 chars",
+    "agent_key": "the model-policy.yml key being spawned (python-backend, frontend, qa, …)",
+    "touched_files": "[{path, kind}] the sub-task is expected to touch, at most 50",
+    "parent_goal": "the feature / issue title, clipped to 300 chars",
+    "policy_lane": "{model, effort} — the static POLICY[agent_key] answer (effort `default` when the entry has none)",
+    "area_has_tests": "bool",
+    "migration_files_present": "bool (deterministic, from paths)",
+    "auth_or_payment_paths_present": "bool (deterministic, from paths)"
+  },
+  "bands": "each dimension moves on its own: choice != uncertain AND confidence >= act → Arth Decisions' value, else POLICY's. Token `<model> <effort> <down|up|mixed>` when the lane differs from POLICY, `policy` when it does not; a trailing ` floor` when a floor clipped Arth Decisions' answer. `pinned` / `policy` with no ask for an agent the policy pins (floor a) or whose policy model is not a rankable tier.",
+  "floors": "(a) code-reviewer, code-reviewer-skim and any agent whose policy model is a `claude-*` pin are never asked about and never changed. (b) requires_migration or touches_auth_or_payment at or above its FLAG threshold (0.3), or a migration / auth / payment path among touched_files, → never below POLICY's tier or effort (raising is still allowed). (c) uncertain, below act, wrapper failure, shadow, off → POLICY. An `xhigh` policy effort is never changed.",
+  "out_of_scope": "an open-model lane (a fourth model_tier option once a local proxy can reach non-Claude models) and per-lane Arth Router calls (build plan Phase R2). Neither is built here.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "model_tier",
+      "version": 1,
+      "type": "choice",
+      "instructions": "The cheapest model tier that finishes this `sub_task` correctly on the first try. haiku: lookups, renames, formatting, templated edits. sonnet: ordinary implementation or review inside one module. opus: multi-file reasoning, concurrency, subtle domain logic, unclear design. `policy_lane` is what the static table would use; disagree with it when the task's difficulty does.",
+      "criteria": {
+        "haiku": "mechanical and safe: lookup, rename, formatting, copy or config edit, templated test",
+        "sonnet": "ordinary single-module implementation, fix or review with clear acceptance",
+        "opus": "multi-file reasoning, concurrency, subtle domain or money logic, or an unclear design",
+        "uncertain": "too little signal in the sub-task to tell"
+      },
+      "examples": {
+        "haiku": "sub_task: `rename get_usr to get_user across the helpers module and fix the imports`, touched_files: two utils files",
+        "sonnet": "sub_task: `add GET /reports/{id}/summary with a service method and unit tests`, touched_files: one route, one service, one test",
+        "opus": "sub_task: `make credit deduction atomic under concurrent interview starts`, touched_files span the billing service, a repository and the session worker",
+        "uncertain": "sub_task: `finish the remaining work`, touched_files: []"
+      },
+      "state_keys": [
+        "sub_task",
+        "agent_key",
+        "touched_files",
+        "parent_goal",
+        "policy_lane",
+        "area_has_tests"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: spawn_lane. Shadow-period thresholds (same as implement_delegation), to be refit from labelled rows (`decisions.sh stats model_tier`) before any enforce flip. Outcome: `outcome spawn_lane --ids … --result ok_first_try|retried|escalated|failed --model <tier used> --effort <effort used>` — see the effort question's notes for the labelling rule."
+    },
+    {
+      "question_id": "effort",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How much reasoning the agent needs on this `sub_task`, independent of the model tier. low: the steps are spelled out and nothing has to be weighed. medium: some design choice inside a known pattern. high: competing constraints, hidden coupling, race conditions, or a mistake that would be costly to debug. Judge the task, not the agent's name.",
+      "criteria": {
+        "low": "steps are spelled out; nothing to weigh",
+        "medium": "a design choice inside a known pattern",
+        "high": "competing constraints, hidden coupling, concurrency, or a costly-to-debug failure mode",
+        "uncertain": "too little signal in the sub-task to tell"
+      },
+      "examples": {
+        "low": "sub_task: `bump the copyright year in the three footer templates`",
+        "medium": "sub_task: `add pagination to the sessions list endpoint following the reports endpoint`",
+        "high": "sub_task: `the report worker double-charges when a retry overlaps the first attempt — fix at the root`",
+        "uncertain": "sub_task is one vague line with no files"
+      },
+      "state_keys": [
+        "sub_task",
+        "agent_key",
+        "touched_files",
+        "parent_goal",
+        "policy_lane",
+        "area_has_tests"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: spawn_lane. Shadow-period thresholds, to be refit from labelled rows. Labelling rule (both choices, per dimension, ranks haiku<sonnet<opus and low<medium<high; U = the value the spawn actually ran with, J = Arth Decisions' logged choice): ok_first_try → J == U true, J > U false (over-provisioned), J < U no label (untested); retried|escalated|failed → J <= U false, J > U true. The two floor nouls get no label from this outcome."
+    },
+    "requires-migration.json",
+    "touches-auth-or-payment.json",
+    "blast-radius.json",
+    "domain-sensitivity.json",
+    {
+      "question_id": "tool_use_reliability_needed",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How much this `sub_task` depends on the agent driving tools reliably over many steps. low: read or answer, at most one edit. medium: a few edits plus one test or lint run. high: a long edit-run-fix loop across files, migrations or commands where one wrong tool call derails the work.",
+      "criteria": {
+        "low": "read, look up or answer; at most one edit",
+        "medium": "a few edits and one verification run",
+        "high": "a long edit-run-fix loop across several files or commands",
+        "uncertain": "too little signal in the sub-task to tell"
+      },
+      "examples": {
+        "low": "sub_task: `list every caller of compute_refund()`",
+        "medium": "sub_task: `add the currency field to RefundSerializer and run its test`",
+        "high": "sub_task: `migrate the sessions table, update the repository, fix every failing test`",
+        "uncertain": "sub_task is one vague line with no files"
+      },
+      "state_keys": [
+        "sub_task",
+        "agent_key",
+        "touched_files",
+        "parent_goal",
+        "policy_lane",
+        "area_has_tests"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: spawn_lane. A ROUTER HINT only (`task.context.tool_use_reliability_needed`, docs/guides/triage-router-decisions.md): sent in enforce when confidence >= act; it never moves the local lane. No outcome label from this gate."
+    },
+    {
+      "question_id": "latency_sensitivity",
+      "version": 1,
+      "type": "choice",
+      "instructions": "How much a slow answer to this `sub_task` costs. low: background work nobody waits on. medium: a person or another worker is waiting for it to continue. high: a production incident or hotfix where minutes matter. Judge from `parent_goal` and the sub-task text, not from its size.",
+      "criteria": {
+        "low": "background or batch work; nobody is waiting",
+        "medium": "a person or another worker is blocked until it finishes",
+        "high": "production incident or hotfix; minutes matter",
+        "uncertain": "too little signal in the sub-task to tell"
+      },
+      "examples": {
+        "low": "parent_goal: `Docs refresh for the refunds page`",
+        "medium": "sub_task: `share the endpoint contract so the frontend worker can start`",
+        "high": "parent_goal: `HOTFIX: checkout returns 500 for every JPY order`",
+        "uncertain": "no parent_goal and a one-line sub_task"
+      },
+      "state_keys": [
+        "sub_task",
+        "agent_key",
+        "touched_files",
+        "parent_goal",
+        "policy_lane",
+        "area_has_tests"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.6
+      },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: spawn_lane. A ROUTER HINT only (`task.context.latency_sensitivity`): sent in enforce when confidence >= act; it never moves the local lane. No outcome label from this gate."
+    }
+  ],
+  "router": "Three-rung ladder, each rung logged (`rung=` line + `lane_rung` on the model_tier / effort rows via `decisions.sh annotate`): router → decisions → policy. Arth Decisions JUDGES the sub-task and the router DECIDES: whenever ARTH_ROUTER_URL is set and the mode is enforce — on EVERY asked spawn, not only when Arth Decisions moved the lane — decisions-state.py sends ONE /route request through skills/_lib/arth-router.sh (2 s, zero retries): description = the redacted sub-task (≤2,000 chars), type_hint from the agent/skill, options.llms = one name per tier the floors allow, taken from the ROUTER's own catalog (alias preferred, never an alias and its id together; no catalog means no request), options.harnesses = [claude-code], and task.context hints — complexity ← effort, blast_radius ← blast_radius level, risk ← domain_sensitivity level, tool_use_reliability_needed, latency_sensitivity (each only when its own confidence >= act), protected_path, hint_source=arth-decisions, hint_confidence = the lowest confidence sent. A chosen effort only becomes real as `agent=<agent>-effort-<level>` (a generated definition) and never on a haiku lane, whose model has no effort setting — the row records `effort_status`. The router's model + effort is final, then the floors apply again (it may raise, never lower past a floor; an answer floored back onto the policy lane reads `policy floor` with rung=router). No answer in time → Arth Decisions' lane. Shadow never calls the router; it records the would-be request as `router_request`. The outcome is forwarded to the router once (idempotency_key `spawn-lane:<model_tier decision id>`)."
+}

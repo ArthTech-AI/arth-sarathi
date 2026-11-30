@@ -1,0 +1,23 @@
+# verified: 2026-08-16 — Alibaba DashScope international OpenAI-compatible mode.
+name: qwen-api
+kind: model-provider
+wire: openai-compatible             # verify: DashScope also fronts an Anthropic-compatible path for
+                                    # Claude Code; it is less stable than compatible-mode. Only switch
+                                    # after the probes pass against it.
+hosting: api
+endpoint: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+auth_env: DASHSCOPE_API_KEY
+models:
+  qwen3-coder-plus:
+    model_id_dated: TBD-verify      # verify: DashScope publishes dated variants (qwen3-coder-plus-<date>)
+    tier_hint: execution
+    context_window: 262144          # verify: 1M-context SKU is a distinct model id with distinct pricing
+    pricing:                        # verify: DashScope prices in tiers by input length —
+      input: 1.00                   #   these are the lowest tier. Effective cost is higher on long context.
+      output: 5.00
+      cache_read: 0.20
+    supports:
+      tool_use: true
+      prompt_caching: true          # verify
+      streaming: true
+      system_prompt: true

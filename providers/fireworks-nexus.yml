@@ -1,0 +1,86 @@
+# verified: 2026-11-29 — owner live P0.4 probe against the Nexus account (plan eval-proof-arms §3.5):
+# the Anthropic-wire URL, auth style, streaming, tool_use and the resolved model were all read live.
+# Fireworks Nexus Auto: model id `auto`; Nexus (not the user) picks the serving model per turn from
+# GLM / Kimi / DeepSeek (docs/guides/routing-and-decisions-overview.md §3). A Fireworks PLATFORM key is
+# refused ("Nexus Auto is only available on Nexus"); a separate Nexus key is required.
+# Deviation from the plan's draft: hosting is `api` (the registry enum has no `cloud`; `api` is what
+# requires auth_env and an https messages_url).
+# Responses carry an in-band usage.cost / usage.cost_details block. Proposal: capture it in the proxy
+# later (not built; reconcile stays manual).
+name: fireworks-nexus
+kind: model-provider
+wire: openai-compatible             # keeps Arm.via_proxy true (eval_runner.py:611-614)
+hosting: api
+endpoint: https://api.fireworks.ai/inference/v1
+# auth_env is a NAME only: the value reaches the host proxy in memory (start-proxy.sh, Keychain)
+auth_env: NEXUS_FIREWORKS_API_KEY
+key_expires: "none"                 # owner-confirmed 2026-11-30: the Nexus key does not expire (no days_left guard, no C stop-at)
+anthropic_wire:
+  messages_url: https://api.fireworks.ai/inference/v1/messages   # P0.4: the /inference/messages variant is 404
+  auth_header: x-api-key            # P0.4: Authorization: Bearer is accepted too
+  strip_fields:
+    - safeguards                    # inherited from the Fireworks wire (qwen-fireworks.yml: HTTP 400 "Extra inputs are not permitted, field: 'safeguards'"); the `auto` route was NOT probed for it
+    - metadata                      # inherited, same source: carries the Anthropic account_uuid + device_id
+  count_tokens: false
+  resolved_model_from: body.model   # P0.4: readable in JSON and in SSE message_start; `auto` resolved to glm-5p3-flash on 6 of 6 calls
+# outage_fallback: none — the key is OMITTED (the registry accepts only a provider name; absent means no route-around)
+# reconcile evidence: dashboard filtered by key + request window (owner-verified 2026-11-29)
+billing: {account: nexus, basis_label: "billed (Nexus)", reconcile: manual}
+models:
+  auto:
+    model_id_dated: TBD-verify      # report_model_id = "auto" (LABEL TRUTH unchanged)
+    tier_hint: execution
+    dynamic_resolution: true
+    context_window: null            # OWNER: P0.4 manual items pending (owner reported none on 2026-11-29)
+    # `pricing` below is the MAX of pricing_by_resolved (input 3.00 / output 15.00 from kimi-k3, cache_read 0.30):
+    # an unknown or unlisted resolved model is charged at the highest listed rate, never a cheaper guess.
+    pricing:
+      input: 3.00
+      output: 15.00
+      cache_read: 0.30
+    # USD/1M tokens, keyed by the id Nexus reports in body.model. Only `glm-5p3-flash` has been observed live;
+    # the other keys are bare forms of the Fireworks catalog ids in the cited descriptors, and the form Nexus
+    # reports for them is UNVERIFIED. An id missing from this map takes `unknown_resolved`.
+    pricing_by_resolved:
+      glm-5p3-flash:
+        input: 0.15
+        output: 0.50
+        cache_read: TBD-verify      # no descriptor lists a cache_read price for the flash SKU. T8 charges an unknown cache_read at the max listed cache_read rate (0.30)
+        source: "in-band usage.cost_details; p0.4 probe 2026-11-29"   # lowercase p0.4: the registry secret heuristic flags mixed-case 40+ char strings
+        as_of: "2026-11-29"
+      glm-5p3:
+        input: 1.40
+        output: 4.40
+        cache_read: 0.26
+        source: "providers/glm5p3-fireworks.yml"
+        as_of: "2026-09-19"
+      glm-5p2:
+        input: 1.40
+        output: 4.40
+        cache_read: 0.14
+        source: "providers/glm-fireworks.yml"
+        as_of: "2026-08-16"
+      kimi-k3:
+        input: 3.00
+        output: 15.00
+        cache_read: 0.30
+        source: "providers/kimi-k3-fireworks.yml"
+        as_of: "2026-09-19"
+      kimi-k2p7-code:
+        input: 0.95
+        output: 4.00
+        cache_read: 0.19
+        source: "providers/kimi-k2-fireworks.yml"
+        as_of: "2026-08-16"
+      deepseek-v4-pro-0813:
+        input: 1.32
+        output: 3.96
+        cache_read: 0.044
+        source: "providers/deepseek-fireworks.yml"
+        as_of: "2026-09-19"
+    unknown_resolved: invalid_cell_charge_max_rate   # mod 3: the cell is recorded, charged at the max listed rate, the run continues
+    supports:
+      tool_use: true                # P0.4 verified
+      streaming: true               # P0.4 verified (responses include thinking blocks)
+      prompt_caching: false         # not verified as an explicit API feature (same stance as the other Fireworks descriptors)
+      system_prompt: true           # not separately probed; Claude Code always sends one and the P0.4 turns completed

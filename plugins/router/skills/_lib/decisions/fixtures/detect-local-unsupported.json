@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "runtimes": [
+    {
+      "name": "lmstudio",
+      "endpoint": "http://127.0.0.1:1234",
+      "status": "no_model",
+      "cause": "LM Studio answers but no model is downloaded",
+      "engine_version": null,
+      "wire": null,
+      "models": []
+    },
+    {
+      "name": "ollama",
+      "endpoint": "http://127.0.0.1:11434",
+      "status": "unsupported",
+      "cause": "this runtime returns no per-answer probabilities for our questions",
+      "engine_version": null,
+      "wire": null,
+      "models": []
+    }
+  ],
+  "hardware": {
+    "ram_gb": 48,
+    "floor_ram_gb": 36,
+    "budget_ms": 3000,
+    "skill_budget_ms": 3000,
+    "skill_total_ms": 10000
+  },
+  "locks": [],
+  "ship_bar": "shadow_only",
+  "switch_resets_locks": true
+}

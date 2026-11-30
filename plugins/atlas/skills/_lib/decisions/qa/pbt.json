@@ -1,0 +1,82 @@
+{
+  "gate": "qa_pbt_gate",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 G2, §10.2 PBT gate",
+  "state_contract": {
+    "functions": "[{name, file, signature, docstring, body <=80 lines}] — at most 15; larger diffs take today's path",
+    "note": "One request per function: `state` is a single `functions[]` entry. The five nouls share it."
+  },
+  "bands": "spawn pbt-qa only when any noul >= act (pass the property hints); any noul in [flag, act) → spawn as today; all below flag → skip the spawn",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "is_pure",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The function in `body` returns a value computed only from its arguments: no I/O, no clock, no randomness, no global or attribute mutation.",
+      "criteria": {},
+      "examples": {
+        "true": "def slugify(title): return re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')",
+        "false": "def save(user): db.session.add(user); db.session.commit()"
+      },
+      "state_keys": ["name", "file", "signature", "docstring", "body"],
+      "thresholds": { "act": 0.7, "flag": 0.4 },
+      "target": 0.9
+    },
+    {
+      "question_id": "has_roundtrip_pair",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The function in `body` is one half of an encode/decode, serialize/parse or to/from pair, so applying its counterpart returns the original input.",
+      "criteria": {},
+      "examples": {
+        "true": "def encode_cursor(offset): return base64.b64encode(str(offset).encode()).decode()",
+        "false": "def total_price(items): return sum(i.price * i.qty for i in items)"
+      },
+      "state_keys": ["name", "file", "signature", "docstring", "body"],
+      "thresholds": { "act": 0.7, "flag": 0.4 },
+      "target": 0.9
+    },
+    {
+      "question_id": "is_idempotent",
+      "version": 1,
+      "type": "noul",
+      "instructions": "Applying the function in `body` twice gives the same result as applying it once: f(f(x)) == f(x).",
+      "criteria": {},
+      "examples": {
+        "true": "def normalize_whitespace(s): return ' '.join(s.split())",
+        "false": "def increment_version(v): return v + 1"
+      },
+      "state_keys": ["name", "file", "signature", "docstring", "body"],
+      "thresholds": { "act": 0.7, "flag": 0.4 },
+      "target": 0.9
+    },
+    {
+      "question_id": "preserves_length",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The function in `body` maps a sequence to a sequence of the same length, element by element, without dropping or adding items.",
+      "criteria": {},
+      "examples": {
+        "true": "def mask_emails(rows): return [redact(r) for r in rows]",
+        "false": "def dedupe(rows): return list({r.id: r for r in rows}.values())"
+      },
+      "state_keys": ["name", "file", "signature", "docstring", "body"],
+      "thresholds": { "act": 0.7, "flag": 0.4 },
+      "target": 0.9
+    },
+    {
+      "question_id": "is_order_operation",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The function in `body` sorts, ranks, merges ordered inputs, or otherwise produces output whose element order follows a comparison key.",
+      "criteria": {},
+      "examples": {
+        "true": "def top_customers(rows, n): return sorted(rows, key=lambda r: -r.revenue)[:n]",
+        "false": "def parse_config(text): return json.loads(text)"
+      },
+      "state_keys": ["name", "file", "signature", "docstring", "body"],
+      "thresholds": { "act": 0.7, "flag": 0.4 },
+      "target": 0.9
+    }
+  ]
+}

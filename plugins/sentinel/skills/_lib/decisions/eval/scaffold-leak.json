@@ -1,0 +1,31 @@
+{
+  "gate": "eval_scaffold_leak",
+  "design": "docs/proposals/decisions-integration-build-plan.md E5 (#574); the eval annotation script (scripts/lib, E5) scaffold-leak; AUXILIARY — advisory at task authoring",
+  "state_contract": {
+    "goal": "the task goal text as authored from the issue"
+  },
+  "bands": ">= act -> `leaks` (advice: rewrite from the report, not the fix); < flag -> `clean`; between -> `review`. Never blocks scaffolding.",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "goal_text_leaks_the_solution",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`goal` names the fix itself (the function, file, line, condition or patch to apply) rather than the observed problem, so an agent could complete the task by copying the wording instead of diagnosing it.",
+      "criteria": {},
+      "examples": {
+        "true": "`Change compute_refund in billing/refunds.py to use ROUND_HALF_UP on line 42`",
+        "false": "`Refunds in JPY come out one yen short on some orders; reproduce with order 8813 and fix`"
+      },
+      "state_keys": [
+        "goal"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.4
+      },
+      "target": 0.8,
+      "notes": "Gate id: eval_scaffold_leak (annotation, the eval annotation script (scripts/lib, E5) scaffold-leak; also /eval scaffold --leak-check). Advisory line only. Outcome: the author's `--leaks true|false`."
+    }
+  ]
+}

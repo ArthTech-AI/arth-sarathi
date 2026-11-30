@@ -1,0 +1,25 @@
+{
+  "name": "scalpel",
+  "description": "Surgical bug fixing: targeted fixes, CI repair, issue triage",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/code-reviewer.md",
+    "agents/troubleshooter.md"
+  ],
+  "skills": [
+    "skills/fix",
+    "skills/ci-fix",
+    "skills/issue",
+    "skills/_lib"
+  ],
+  "hooks": [
+    "project-setup",
+    "pre-edit-guard",
+    "escalation-guard"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

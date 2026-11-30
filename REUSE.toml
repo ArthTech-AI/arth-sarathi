@@ -1,0 +1,50 @@
+version = 1
+
+# REUSE (https://reuse.software/spec-3.2/) licensing information for files
+# that cannot carry an SPDX header. Files with their own SPDX header win
+# ("closest"); third-party paths below always keep their original licence
+# ("override").
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Arth AI Consulting Services LLC"
+SPDX-License-Identifier = "Apache-2.0"
+
+
+# Superpowers v4.3.0 (MIT). Listed file by file so that
+# skills/superpowers/writing-skills/anthropic-best-practices.md, which is not
+# Superpowers material and is excluded from the export, is not labelled MIT.
+[[annotations]]
+path = [
+  "skills/superpowers/brainstorming/**",
+  "skills/superpowers/dispatching-parallel-agents/**",
+  "skills/superpowers/executing-plans/**",
+  "skills/superpowers/finishing-a-development-branch/**",
+  "skills/superpowers/receiving-code-review/**",
+  "skills/superpowers/requesting-code-review/**",
+  "skills/superpowers/subagent-driven-development/**",
+  "skills/superpowers/systematic-debugging/**",
+  "skills/superpowers/test-driven-development/**",
+  "skills/superpowers/using-git-worktrees/**",
+  "skills/superpowers/using-superpowers/**",
+  "skills/superpowers/verification-before-completion/**",
+  "skills/superpowers/writing-plans/**",
+  "skills/superpowers/writing-skills/SKILL.md",
+  "skills/superpowers/writing-skills/examples/**",
+  "skills/superpowers/writing-skills/graphviz-conventions.dot",
+  "skills/superpowers/writing-skills/persuasion-principles.md",
+  "skills/superpowers/writing-skills/render-graphs.js",
+  "skills/superpowers/writing-skills/testing-skills-with-subagents.md",
+  "hooks/session-start.sh",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Jesse Vincent"
+SPDX-License-Identifier = "MIT"
+
+# Superpowers code-reviewer agent, modified here.
+[[annotations]]
+path = ["agents/code-reviewer.md"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2025 Jesse Vincent", "2026 Arth AI Consulting Services LLC"]
+SPDX-License-Identifier = "MIT"

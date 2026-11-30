@@ -1,0 +1,34 @@
+{
+  "name": "spark",
+  "description": "Project setup and onboarding: calibrate, scan, bootstrap",
+  "version": "1.0.0",
+  "visibility": "open",
+  "agents": [
+    "agents/setup.md",
+    "agents/explore-light.md",
+    "agents/calibrate-scanner.md",
+    "agents/calibrate-evaluator.md",
+    "agents/calibrate-profiler.md",
+    "agents/calibrate-installer.md",
+    "agents/calibrate-knowledge.md",
+    "agents/calibrate-best-practices.md"
+  ],
+  "skills": [
+    "skills/brainstorm",
+    "skills/onboard",
+    "skills/calibrate",
+    "skills/scan",
+    "skills/setup",
+    "skills/_lib",
+    "skills/skills",
+    "skills/routing"
+  ],
+  "hooks": [
+    "project-setup",
+    "session-bootstrap"
+  ],
+  "scripts": [
+    "scripts/lib/lmstudio_state.py"
+  ],
+  "dependencies": []
+}

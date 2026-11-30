@@ -1,0 +1,49 @@
+# verified: 2026-11-29 — owner live re-probe against LM Studio at 127.0.0.1:1234: GET /api/v0/models
+# (state loaded, loaded_context_length 98304, max_context_length 262144, arch qwen35, quantization Q4_K_M,
+# compatibility_type gguf) and a tool_use call on the Anthropic wire (/v1/messages).
+# Qwen 3.8 27B on LM Studio — arm D of the eval-proof run (plan eval-proof-arms, T4). Its OWN file, like
+# glm5p3-fireworks.yml: probe and admission use a descriptor's FIRST model (sorted id), and in
+# qwen-lmstudio.yml that is `qwen/qwen3.6-27b`, so a model there cannot be probed or admitted on its own record.
+# Arm-D provider/model string: qwen38-lmstudio/qwen3.8-27b.
+#
+# ADMISSION EVIDENCE KEY (#692, scripts/lib/lmstudio_state.py): local conformance evidence counts only on
+#   <app>+<build>/<engine-id>@<engine-version>
+# read by this repo's own detector from LM Studio's state files on 2026-11-29:
+#   0.4.29+2/llama.cpp-mac-arm64-apple-metal-advsimd@2.83.0
+# (LM Studio.app 0.4.29 build 2; engine llama.cpp-mac-arm64-apple-metal-advsimd 2.83.0, the engine the gguf
+# format maps to). No conformance record exists for this descriptor yet, so the lane is NOT admitted until
+# `provider-registry.sh probe qwen38-lmstudio` runs and `generate` re-derives the same key. A different app
+# build or engine version is a new key and needs a re-probe.
+name: qwen38-lmstudio
+kind: model-provider
+wire: openai-compatible
+hosting: local
+endpoint: http://127.0.0.1:1234/v1   # loopback only (suite 83); never a wildcard bind
+anthropic_wire:                     # same LM Studio server and wire as qwen-lmstudio.yml (verified live 2026-09-19; tool_use re-verified 2026-11-29)
+  messages_url: http://127.0.0.1:1234/v1/messages
+  auth_header: none
+  strip_fields: []
+  count_tokens: false               # LM Studio has no /v1/messages/count_tokens (see qwen-lmstudio.yml)
+# outage_fallback: none — the key is OMITTED on purpose. Arm D measures ONE local hosting, so a transient
+# local outage must fail the cell, never reroute to an API hosting (plan §3.2 sets x-arth-outage-fallback: off
+# on D's requests). qwen-lmstudio.yml's fallback to qwen-api must NOT be inherited here.
+models:
+  qwen3.8-27b:                      # EXACT id from GET /api/v0/models (NOT `qwen/qwen3.8-27b`)
+    # Memory: about 16.5 GiB resident at 98304 context. LM Studio's guardrail REFUSES a second copy (about
+    # 28.7 GB), so ALWAYS unload before reloading:
+    #   `lms unload qwen3.8-27b && lms load qwen3.8-27b --context-length 98304`
+    model_id_dated: TBD-verify
+    tier_hint: execution
+    context_window: 98304           # THE FLOOR (Claude Code's preamble is ~36,778 tokens; see qwen-lmstudio.yml); loaded at
+                                    # exactly this. The model supports up to 262144, but 98304 is what the 16.5 GiB figure and
+                                    # the re-probe were measured at. `provider-registry.sh liveness` re-checks the ACTUAL load.
+    pricing:
+      input: 0.0
+      output: 0.0
+      cache_read: 0.0
+    supports:
+      tool_use: true                # live: tool_use call on /v1/messages (owner re-probe 2026-11-29)
+      prompt_caching: false
+      streaming: true               # per the re-probe brief; the conformance probe is what proves the SSE order
+      system_prompt: true
+      count_tokens: false           # runtime-wide

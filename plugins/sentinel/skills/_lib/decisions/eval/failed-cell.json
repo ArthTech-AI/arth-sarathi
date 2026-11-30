@@ -1,0 +1,42 @@
+{
+  "gate": "eval_failed_cell",
+  "design": "docs/proposals/decisions-integration-build-plan.md E5 (#574); the eval annotation script (scripts/lib, E5); AUXILIARY — never in pass/fail",
+  "state_contract": {
+    "status": "the cell's terminal status (fail | error)",
+    "error": "the runner's error text (may be empty)",
+    "stages": "per-stage {stage, status, exit_code, provider_failure} in chain order",
+    "gates": "the grader's gate results {name: {passed, evidence}}",
+    "provider_failure": "the provider failure kind the runner detected, if any"
+  },
+  "bands": ">= act -> the option; else `uncertain`. Annotation only. Refused for any run whose config arm includes `decisions`.",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "failed_cell_cause",
+      "version": 1,
+      "type": "choice",
+      "instructions": "Why this eval cell did not pass. provider_failure: the model endpoint failed, rate-limited, timed out or returned an empty result; harness_error: the runner itself broke (checkout, setup, grader script, timeout of the harness); task_defect: the task spec or its grader is wrong or impossible; real_failure: the agent ran and produced a change that fails the checks.",
+      "criteria": {
+        "provider_failure": "endpoint error, rate limit, overloaded, empty response, provider budget cap hit",
+        "harness_error": "runner exception, config_setup failure, missing fixture, grader script error, cell timeout with no stage output",
+        "task_defect": "grader command cannot pass, hidden test contradicts the goal, goal references code that does not exist",
+        "real_failure": "stages ran, a diff exists, the grader's checks fail on it",
+        "uncertain": "the evidence does not distinguish the causes"
+      },
+      "state_keys": [
+        "status",
+        "error",
+        "stages",
+        "gates",
+        "provider_failure"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: eval_failed_cell (annotation, the eval annotation script (scripts/lib, E5) failures). Classifies failed cells for the write-up; never re-grades. Outcome: the auditor's `--cause <option>`."
+    }
+  ]
+}

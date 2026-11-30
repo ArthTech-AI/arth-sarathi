@@ -1,0 +1,61 @@
+{
+  "gate": "fix_depth",
+  "design": ".claude/specs/decisions-selectors.md 2.3 (#564); decisions-guard.md §11; skills/fix/SKILL.md Step 1.3",
+  "state_contract": {
+    "bug_description": "string",
+    "traceback": "<=200 lines, first-party frames prefixed `>> `",
+    "recent_commits_touching_trace_files": "string[] (git log -5)",
+    "matching_incidents": "string[] (grep of qa-knowledge)"
+  },
+  "bands": "`lite <conf>` only when depth == lite with confidence >= 0.85 AND smoking_gun >= 0.8; hotfix/verified/full at >= act are recommendations only (suffix on the prompt's [auto] line); anything else `auto` (today's table). Explicit depth flags bypass.",
+  "target": 0.9,
+  "questions": [
+    {
+      "question_id": "depth",
+      "version": 1,
+      "type": "choice",
+      "instructions": "Which investigation depth this bug needs. A traceback naming one first-party line with an obvious cause is lite; a production fire needing the fastest safe patch is hotfix; ordinary bugs with a plausible cause are verified; auth, payments, data, migrations or several competing causes are full.",
+      "criteria": {
+        "hotfix": "production fire: single backward trace, patch first",
+        "lite": "one first-party frame points at the cause; one analyst plus a depth check",
+        "verified": "plausible cause but not obvious; analyst plus challenger",
+        "full": "high-risk area or several competing hypotheses; three-agent swarm",
+        "uncertain": "the description and traceback do not show enough to pick"
+      },
+      "state_keys": [
+        "bug_description",
+        "traceback",
+        "recent_commits_touching_trace_files",
+        "matching_incidents"
+      ],
+      "thresholds": {
+        "act": 0.85,
+        "flag": 0.5
+      },
+      "escape_option": "uncertain",
+      "target": 0.9,
+      "notes": "Gate id: fix_depth. Outcome: false when the swarm escalated (A2) or the fix was reverted."
+    },
+    {
+      "question_id": "smoking_gun_traceback_present",
+      "version": 1,
+      "type": "noul",
+      "instructions": "`traceback` contains a first-party frame (marked `>> `) whose line plainly is the failing operation — the error is raised or the wrong value produced there, not merely passed through.",
+      "criteria": {},
+      "examples": {
+        "true": "`>> File \"app/services/pricing.py\", line 42` followed by `return amount / count` under a ZeroDivisionError",
+        "false": "no traceback, or only framework frames in site-packages, or a first-party frame that just calls into a library"
+      },
+      "state_keys": [
+        "bug_description",
+        "traceback"
+      ],
+      "thresholds": {
+        "act": 0.8,
+        "flag": 0.3
+      },
+      "target": 0.9,
+      "notes": "Gate id: fix_depth. Supplements today's `traceback points to single line` row; lite auto-fires only when this is >= 0.8."
+    }
+  ]
+}

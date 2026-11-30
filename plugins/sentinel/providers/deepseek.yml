@@ -1,0 +1,36 @@
+# verified: 2026-08-16 — DeepSeek open-platform docs. Re-verify before quoting cost.
+name: deepseek
+kind: model-provider
+wire: anthropic-compatible
+hosting: api
+endpoint: https://api.deepseek.com/anthropic
+auth_env: DEEPSEEK_API_KEY          # NAME only — value lives in ~/.arthai/.env (600)
+models:
+  deepseek-chat:
+    model_id_dated: TBD-verify      # verify: public API exposes the moving alias `deepseek-chat`;
+                                    # no dated snapshot id is published. Pin one if your key returns one.
+    tier_hint: execution
+    context_window: 131072          # verify: documented as 128K
+    pricing:                        # verify: USD/1M; `input` is the cache-MISS price
+      input: 0.27
+      output: 1.10
+      cache_read: 0.07
+    supports:
+      tool_use: true
+      prompt_caching: true          # verify: automatic context caching, priced via cache_read
+      streaming: true
+      system_prompt: true
+  deepseek-reasoner:
+    model_id_dated: TBD-verify
+    tier_hint: planning
+    context_window: 131072          # verify
+    pricing:                        # verify
+      input: 0.55
+      output: 2.19
+      cache_read: 0.14
+    supports:
+      tool_use: false               # verify: reasoner has historically not supported function calling.
+                                    # false ⇒ §4 excludes it from every execution lane. Flip only after the probe passes.
+      prompt_caching: true          # verify
+      streaming: true
+      system_prompt: true

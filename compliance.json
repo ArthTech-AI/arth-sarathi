@@ -1,0 +1,320 @@
+{
+  "_comment": "Protocol compliance manifest \u2014 CI validates every skill against these patterns UNLESS explicitly exempt. Default: all skills must comply. Add to exempt list to opt out.",
+  "_version": 2,
+  "_updated": "2026-09-20",
+  "_mode": "exempt-only \u2014 new skills are checked by default. Forgetting to update this file means MORE checks, not fewer.",
+  "protocols": [
+    {
+      "name": "kg-read",
+      "description": "Knowledge Graph Tier 0.5 query before KB file reads",
+      "required_patterns": [
+        "kg-query.sh",
+        "--threshold"
+      ],
+      "recommended_params": "--top 10 --threshold 0.3",
+      "exempt": [
+        "skills/_lib",
+        "skills/arth-help",
+        "skills/arth-setup",
+        "skills/provider-setup",
+        "skills/decisions-setup",
+        "skills/eval",
+        "skills/autopilot",
+        "skills/brainstorm",
+        "skills/calibrate",
+        "skills/client-discovery",
+        "skills/cloud-setup",
+        "skills/consulting",
+        "skills/continue",
+        "skills/deliverable-builder",
+        "skills/deploy",
+        "skills/deploy-ios",
+        "skills/docs",
+        "skills/engagement-tracker",
+        "skills/extensions-disable",
+        "skills/extensions-enable",
+        "skills/extensions-list",
+        "skills/extensions-status",
+        "skills/extensions-waive",
+        "skills/incident",
+        "skills/issue",
+        "skills/kb-architecture-diagram",
+        "skills/knowledge-graph",
+        "skills/magazine-generator",
+        "skills/marker",
+        "skills/market-research",
+        "skills/onboard",
+        "skills/opportunity-map",
+        "skills/otel-setup",
+        "skills/memory-setup",
+        "skills/pitch-generator",
+        "skills/precheck",
+        "skills/qa-incident",
+        "skills/qa-learn",
+        "skills/register",
+        "skills/restart",
+        "skills/revert-check",
+        "skills/roi-calculator",
+        "skills/router",
+        "skills/router-setup",
+        "skills/routing",
+        "skills/scan",
+        "skills/schedule-routine",
+        "skills/setup",
+        "skills/share",
+        "skills/ship",
+        "skills/skills",
+        "skills/solution-architect",
+        "skills/sre",
+        "skills/tech-debt",
+        "skills/templates",
+        "skills/video-edit",
+        "skills/welcome",
+        "skills/wiki-knowledge-base",
+        "skills/wizard"
+      ],
+      "reference": "skills/wiki-knowledge-base/context-loading.md",
+      "exemption_rationale": {
+        "skills/continue": "Session continuity reads prior transcripts and writes a session briefing; it neither queries KB knowledge nor publishes learned KB entries. Work resumed afterward follows its own workflow protocols."
+      }
+    },
+    {
+      "name": "kg-write",
+      "description": "Knowledge Graph dual-write \u2014 KB file + KG node after learning",
+      "required_patterns": [
+        "kg-write.sh"
+      ],
+      "exempt": [
+        "skills/_lib",
+        "skills/arth-help",
+        "skills/arth-setup",
+        "skills/provider-setup",
+        "skills/decisions-setup",
+        "skills/eval",
+        "skills/autopilot",
+        "skills/brainstorm",
+        "skills/calibrate",
+        "skills/ci-fix",
+        "skills/client-discovery",
+        "skills/cloud-setup",
+        "skills/consulting",
+        "skills/continue",
+        "skills/deliverable-builder",
+        "skills/deploy",
+        "skills/deploy-ios",
+        "skills/docs",
+        "skills/engagement-tracker",
+        "skills/extensions-disable",
+        "skills/extensions-enable",
+        "skills/extensions-list",
+        "skills/extensions-status",
+        "skills/extensions-waive",
+        "skills/fix",
+        "skills/incident",
+        "skills/issue",
+        "skills/kb-architecture-diagram",
+        "skills/knowledge-graph",
+        "skills/magazine-generator",
+        "skills/marker",
+        "skills/market-research",
+        "skills/memory-setup",
+        "skills/onboard",
+        "skills/opportunity-map",
+        "skills/otel-setup",
+        "skills/memory-setup",
+        "skills/pitch-generator",
+        "skills/pr",
+        "skills/precheck",
+        "skills/qa-incident",
+        "skills/qa-learn",
+        "skills/register",
+        "skills/restart",
+        "skills/revert-check",
+        "skills/roi-calculator",
+        "skills/router",
+        "skills/router-setup",
+        "skills/routing",
+        "skills/scan",
+        "skills/schedule-routine",
+        "skills/setup",
+        "skills/share",
+        "skills/ship",
+        "skills/skills",
+        "skills/solution-architect",
+        "skills/sre",
+        "skills/tech-debt",
+        "skills/templates",
+        "skills/video-edit",
+        "skills/welcome",
+        "skills/wiki-knowledge-base",
+        "skills/wizard"
+      ],
+      "reference": "skills/wiki-knowledge-base/context-loading.md",
+      "exemption_rationale": {
+        "skills/continue": "Session continuity reads prior transcripts and writes a session briefing; it neither queries KB knowledge nor publishes learned KB entries. Work resumed afterward follows its own workflow protocols."
+      }
+    },
+    {
+      "name": "composition-loading",
+      "description": "Registry lookup for agent substitutions in workflow skills",
+      "required_patterns": [
+        "registry.json",
+        "AGENT_SUBSTITUTIONS"
+      ],
+      "exempt": [
+        "skills/_lib",
+        "skills/arth-help",
+        "skills/arth-setup",
+        "skills/provider-setup",
+        "skills/decisions-setup",
+        "skills/eval",
+        "skills/autopilot",
+        "skills/brainstorm",
+        "skills/calibrate",
+        "skills/ci-fix",
+        "skills/client-discovery",
+        "skills/cloud-setup",
+        "skills/consulting",
+        "skills/deliverable-builder",
+        "skills/deploy",
+        "skills/deploy-ios",
+        "skills/docs",
+        "skills/engagement-tracker",
+        "skills/extensions-disable",
+        "skills/extensions-enable",
+        "skills/extensions-list",
+        "skills/extensions-status",
+        "skills/extensions-waive",
+        "skills/fix",
+        "skills/goal",
+        "skills/incident",
+        "skills/issue",
+        "skills/kb-architecture-diagram",
+        "skills/knowledge-graph",
+        "skills/magazine-generator",
+        "skills/marker",
+        "skills/market-research",
+        "skills/memory-setup",
+        "skills/onboard",
+        "skills/opportunity-map",
+        "skills/otel-setup",
+        "skills/memory-setup",
+        "skills/pitch-generator",
+        "skills/pr",
+        "skills/precheck",
+        "skills/qa-incident",
+        "skills/qa-learn",
+        "skills/register",
+        "skills/restart",
+        "skills/revert-check",
+        "skills/roi-calculator",
+        "skills/router",
+        "skills/router-setup",
+        "skills/routing",
+        "skills/scan",
+        "skills/schedule-routine",
+        "skills/setup",
+        "skills/share",
+        "skills/ship",
+        "skills/skills",
+        "skills/solution-architect",
+        "skills/sre",
+        "skills/tech-debt",
+        "skills/templates",
+        "skills/video-edit",
+        "skills/welcome",
+        "skills/wiki-knowledge-base",
+        "skills/wizard"
+      ],
+      "reference": "CLAUDE.md"
+    }
+  ],
+  "category_bundle_map": {
+    "_comment": "Maps install.sh categories to recommended bundles \u2014 used by CI to suggest correct bundle",
+    "core": [
+      "spark"
+    ],
+    "strategy": [
+      "compass"
+    ],
+    "development": [
+      "forge",
+      "canvas"
+    ],
+    "quality": [
+      "prism",
+      "scalpel"
+    ],
+    "operations": [
+      "sentinel"
+    ],
+    "hooks": [
+      "shield"
+    ],
+    "guardrails": [
+      "shield"
+    ],
+    "router": [
+      "router"
+    ],
+    "railway": [
+      "sentinel"
+    ],
+    "superpowers": [
+      "forge"
+    ],
+    "research": [
+      "atlas"
+    ],
+    "consulting": [
+      "counsel"
+    ],
+    "observability": [
+      "spark"
+    ]
+  },
+  "concepts": [
+    {
+      "name": "dynamic-workflow",
+      "description": "Skills that run on the dynamic Workflow primitive must use the shared workflow-guard gate (preflight version/enabled/model checks + try/catch fallback to classic). Enforced by tests/suites/mechanical/34-contributor-contract.sh (G4, G7).",
+      "requires_patterns": [
+        "workflow-prefs.sh"
+      ],
+      "gate_checks": [
+        "version-ok",
+        "try/catch fallback to classic",
+        "EST-table row in skills/_lib/workflow-guard.md"
+      ],
+      "participants": [
+        "skills/tech-debt",
+        "skills/implement",
+        "skills/review-pr",
+        "skills/qa"
+      ]
+    },
+    {
+      "name": "decisions-gate",
+      "description": "Skills that consult Arth Decisions must go through the shared wrapper contract: resolve the mode ladder via `decisions.sh mode` before any `ask`, shadow before enforce, fail open to today's path on any wrapper error, and conform to skills/_lib/decisions-guard.md (state contract, redaction, escape option, log row). Enforced by tests/suites/mechanical/34-contributor-contract.sh (G7).",
+      "requires_patterns": [
+        "decisions.sh mode",
+        "decisions-guard.md"
+      ],
+      "gate_checks": [
+        "mode resolved via decisions.sh mode before ask (off \u21d2 ask never invoked)",
+        "shadow branch passes --old-decision and ignores the answer; enforce reachable only via the switch ladder",
+        "fail-open: wrapper exit 1 \u21d2 today's path, one log line",
+        "question file under skills/<skill>/decisions/*.json with state_keys + escape option"
+      ],
+      "participants": [
+        "skills/qa",
+        "skills/pr",
+        "skills/review-pr",
+        "skills/implement",
+        "skills/fix",
+        "skills/autopilot",
+        "skills/ci-fix",
+        "skills/incident"
+      ]
+    }
+  ]
+}

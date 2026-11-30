@@ -1,0 +1,50 @@
+{
+  "gate": "strategy",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 G1; .claude/specs/decisions-gates.md 1.7 (three bands per Resolution 5)",
+  "state_contract": {
+    "file": "the changed file's path",
+    "kind": "source | test | config | docs | lockfile | migration (classified in code from the path)",
+    "hunk": "first ~200 lines of that file's diff hunk(s)"
+  },
+  "bands": "surface confidence >= act → Arth Decisions' surface replaces the directory-table row for this file; between flag and act → keep the table row and append an advisory `(decisions: <surface> <conf>)` note; below flag → table, silent. touches_business_rule >= act adds the domain-qa row for this file.",
+  "target": 0.8,
+  "questions": [
+    {
+      "question_id": "surface",
+      "version": 1,
+      "type": "choice",
+      "instructions": "Which QA surface this `file` belongs to, judged from `hunk` content rather than directory name alone. A route handler with rendered pages is e2e_route; a shared type or schema definition is schema_contract; a self-contained function with no I/O is pure_function.",
+      "criteria": {
+        "backend": "server-side application code: handlers, services, repositories, jobs",
+        "frontend": "client-side components, hooks, styles or state that render in the browser",
+        "e2e_route": "a page, route or navigation flow a user drives end to end, or an E2E test",
+        "schema_contract": "shared types, API schemas, OpenAPI, protobuf, GraphQL or serializer definitions both sides depend on",
+        "migration": "a database migration or schema change script",
+        "domain": "business rules, state machines, pricing, permissions or invariants of the product",
+        "pure_function": "a self-contained utility, serializer, validator, sorter or parser with no I/O",
+        "config_docs": "configuration, CI, documentation, lockfiles or other non-executable files",
+        "uncertain": "the hunk is too small or too mixed to place"
+      },
+      "state_keys": ["file", "kind", "hunk"],
+      "thresholds": { "act": 0.8, "flag": 0.6 },
+      "escape_option": "uncertain",
+      "target": 0.8,
+      "notes": "Gate id: strategy. One request per changed file. Outcome: whether the agent spawned for the file agreed with this surface in its own report."
+    },
+    {
+      "question_id": "touches_business_rule",
+      "version": 1,
+      "type": "noul",
+      "instructions": "The `hunk` changes a business rule: a pricing, eligibility, permission, limit, status transition or validation decision that a product owner would recognise, not only how the code is organised.",
+      "criteria": {},
+      "examples": {
+        "true": "an `if order.total > 500:` discount branch changes to `>= 500`, or a status may now move from `paid` to `refunded`",
+        "false": "a function is moved to another module, a log line is reworded, or a type annotation is added"
+      },
+      "state_keys": ["file", "kind", "hunk"],
+      "thresholds": { "act": 0.8, "flag": 0.5 },
+      "target": 0.8,
+      "notes": "Gate id: strategy. At or above act the decision token carries a trailing `domain` word so Step 3 adds the domain-qa row for this file."
+    }
+  ]
+}

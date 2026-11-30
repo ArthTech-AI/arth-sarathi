@@ -1,0 +1,8 @@
+{
+  "name": "prime",
+  "description": "Everything: all agents, skills, and hooks in one plugin",
+  "version": "1.0.0",
+  "author": {
+    "name": "Arth AI"
+  }
+}

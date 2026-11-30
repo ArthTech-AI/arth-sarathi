@@ -1,0 +1,29 @@
+{
+  "question_id": "domain_sensitivity",
+  "version": 1,
+  "type": "score",
+  "instructions": "How sensitive the touched domain is. Docs, tests, copy and styling are level 0; ordinary feature logic level 1; auth, payments, data models and API contracts level 2; secrets, production databases, CI/CD and infra config level 3. Use the highest level any touched file reaches.",
+  "criteria": {
+    "docs_tests_ui": "Docs, tests, UI copy, styling",
+    "feature_logic": "Feature logic, new endpoints, new components",
+    "auth_payment_data": "Auth flows, payment logic, data models, API contracts",
+    "secrets_prod_infra": "Secrets, production DB, CI/CD pipelines, infra config"
+  },
+  "state_keys": [
+    "item",
+    "plan_tasks",
+    "spec_edge_cases",
+    "touched_files",
+    "predicted_files",
+    "area_has_tests",
+    "migration_files_present",
+    "auth_or_payment_paths_present"
+  ],
+  "thresholds": {
+    "act": 0.7,
+    "flag": 0.5
+  },
+  "escape_option": "docs_tests_ui",
+  "target": 0.9,
+  "notes": "Gate ids: implement_mode, autopilot_classify (shared: one file, one question_hash, pooled calibration). Score convention: thresholds.act/flag are CONFIDENCE floors on the answer's `confidence`, never a cut on the raw score; the gate sums the four dimensions' level indexes (0–3) into 0–12 only when every dimension's confidence >= act, else today's path (`auto` / `manual`). Criteria rows are the /autopilot Phase 2 0–3 rubric (skills/autopilot/SKILL.md)."
+}

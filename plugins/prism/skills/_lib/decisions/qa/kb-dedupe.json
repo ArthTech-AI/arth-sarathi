@@ -1,0 +1,22 @@
+{
+  "gate": "kb_dedupe",
+  "design": "docs/proposals/decisions-qa-integration.md §4.2 G6, §10.2 KB write dedupe; .claude/specs/decisions-gates.md 1.6",
+  "state_contract": {
+    "candidate": "{type, text} — the bug-pattern / coverage-gap / flaky entry about to be appended",
+    "existing": "[{id, text}] — existing entries of the same kind, grep-narrowed to the same module (at most 50)"
+  },
+  "bands": "is_duplicate_of_existing >= act → `duplicate:<id>` (reinforce the closest existing node via kg-write.sh instead of appending); below act → `append` as today. An empty `existing` list is answered `append` in code without asking.",
+  "target": 0.8,
+  "question_id": "is_duplicate_of_existing",
+  "version": 1,
+  "type": "noul",
+  "instructions": "Some entry in `existing[].text` records the same fact as `candidate.text`: the same bug pattern, coverage gap or flaky test, even if worded differently. A related entry about a different test, module or failure mode is not a duplicate.",
+  "criteria": {},
+  "examples": {
+    "true": "candidate `refund rounding drops the last cent on JPY` and an existing entry `JPY refunds lose one cent to rounding`",
+    "false": "candidate `refund rounding drops the last cent on JPY` and an existing entry `refund endpoint returns 500 when the order is missing`"
+  },
+  "state_keys": ["candidate", "existing"],
+  "thresholds": { "act": 0.8, "flag": 0.5 },
+  "notes": "Gate id: kb_dedupe. Outcome is not directly observable: it stays null unless a later manual audit (or qa-learn) back-fills whether the reinforced node was contradicted. This gate may sit at keep-shadow indefinitely."
+}

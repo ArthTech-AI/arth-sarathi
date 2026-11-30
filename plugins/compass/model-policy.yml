@@ -1,0 +1,329 @@
+schema_version: 1
+# =============================================================================
+# model-policy.yml — Single source of truth for agent model routing
+# =============================================================================
+#
+# This file is the canonical location for all agent → model routing decisions.
+# DO NOT hand-edit individual agent frontmatter — instead:
+#   1. Update the entry here
+#   2. Run: bash install.sh --apply-model-policy [--dry-run]
+#
+# Schema:
+#   aliases:    Short names → canonical model IDs. Use aliases in agents[] entries.
+#   defaults:   Fallback tier by reasoning category.
+#   agents:     Per-agent policy. Keys MUST match agents/*.md basenames (no extension).
+#
+# Fields per agent entry:
+#   model:    Required. Alias name (opus|sonnet|haiku|inherit) or full model ID.
+#             "inherit" = agent uses the calling skill/session's model (US-5).
+#             This is the VALUE that will be written to the agent's frontmatter.
+#   effort:   Optional. low|medium|high|xhigh — forwarded to Opus 4.7+ adaptive thinking.
+#             Only meaningful when model resolves to claude-opus-4-7.
+#             Omit for non-Opus agents.
+#   fallback: Optional alias to use if the primary model is deprecated/unavailable (EC-1).
+#   notes:    Human-readable rationale for the routing decision.
+#
+# Override mechanism:
+#   Per-project custom agents: replace the symlinked .claude/agents/<name>.md with a
+#   regular file. install.sh --apply-model-policy detects regular files and skips them
+#   with a one-line notice. Your override is never touched by toolkit syncs (EC-3).
+#
+# effort: semantics (Opus 4.7+):
+#   low    — brief factual tasks, tool dispatch, no extended reasoning needed
+#   medium — moderate reasoning, creative generation, orchestration
+#   high   — complex multi-step reasoning, architecture decisions, strategy synthesis
+#   xhigh  — maximum effort; reserved for debate rounds, critic roles
+#
+# How calibrated custom agents inherit (US-5):
+#   Set model: inherit in your custom agent's frontmatter. The agent then uses
+#   the same model as its calling context (the skill that spawned it). This allows
+#   calibrated agents to benefit from future policy upgrades without re-calibration.
+#
+# =============================================================================
+
+aliases:
+  opus: claude-opus-4-7
+  sonnet: claude-sonnet-4-6
+  haiku: claude-haiku-4-5
+  inherit: inherit  # Special: agent inherits caller's model context (US-5)
+
+defaults:
+  reasoning_hard: opus       # Complex architecture, strategy, multi-step planning
+  reasoning_balanced: sonnet # Implementation, QA, review, moderate synthesis
+  bulk_io: haiku             # Classification, scanning, structured extraction
+
+# =============================================================================
+# Effort variants (opt-in: install.sh --apply-model-policy --effort-variants)
+# =============================================================================
+# Claude Code sets a sub-agent's reasoning effort ONLY from its definition's frontmatter
+# `effort:` — the Agent tool's per-invocation override covers `model`, never effort
+# (code.claude.com/docs sub-agents + model-config). So the `spawn_lane` Arth Decisions gate can only
+# make an effort choice REAL by spawning a different agent definition. The policy writer
+# GENERATES `<agent>-effort-<level>.md` in the project's .claude/agents/ — a copy of the
+# installed agent with `name:` and `effort:` rewritten and a `generated_by: model-policy`
+# marker. Never hand-edited, never in portable.manifest, never a customer-facing agent;
+# regenerated on every --apply-model-policy once present, removed by --uninstall. Without
+# them the gate's effort answer is an advisory prompt line and is labelled as such.
+effort_variants:
+  agents: [python-backend, frontend, qa]
+  levels: [low, medium, high]
+
+# =============================================================================
+# Per-agent routing
+# =============================================================================
+# Entries sorted alphabetically. One entry per agents/*.md file (42 total), plus a few
+# lookup-only keys with NO agent file (e.g. planning-* and code-reviewer-skim): skills read
+# them via POLICY[key]; --apply-model-policy walks .claude/agents/*.md by filename, so a
+# key without a file is never visited (inert, not an error).
+# Routing table rationale from plan §9 (Per-Agent Routing Recommendations).
+
+agents:
+  ai-consultant:
+    model: opus
+    effort: high
+    fallback: sonnet
+    notes: "Long playbook synthesis across 1000 lines of methodology; quality > cost; Opus 4.7 = 3x cheaper input than 4.6"
+
+  architect:
+    model: opus
+    effort: high
+    fallback: sonnet
+    notes: "Hard reasoning is its job; short prompt; Opus 4.7 net savings even on Opus tier"
+
+  builder:
+    model: sonnet
+    fallback: haiku
+    notes: "General builder agent; Sonnet for implementation quality"
+
+  calibrate-best-practices:
+    model: sonnet
+    fallback: haiku
+    notes: "Reads best-practice docs and produces structured advice; Sonnet reasoning adequate"
+
+  calibrate-evaluator:
+    model: haiku
+    fallback: sonnet
+    notes: "Demoted from sonnet to haiku: classification-heavy; scores agents against project scan; bounded task"
+
+  calibrate-installer:
+    model: sonnet
+    fallback: haiku
+    notes: "Mid-complexity installer; writes profile.md and knowledge docs; Sonnet adequate"
+
+  calibrate-knowledge:
+    model: haiku
+    fallback: sonnet
+    notes: "Knowledge extraction; structured summary generation; Haiku appropriate for extraction tasks"
+
+  calibrate-profiler:
+    model: haiku
+    fallback: sonnet
+    notes: "Profiling pass: reads files, extracts stack/patterns; structured extraction = Haiku"
+
+  calibrate-scanner:
+    model: haiku
+    fallback: sonnet
+    notes: "Scans codebase for tech stack signals; file listing + pattern matching = Haiku"
+
+  code-reviewer:
+    model: sonnet
+    fallback: opus
+    notes: "W2: pinned OFF inherit (build-plan §3-W2). Under mixed providers, inherit means the cheap execution lane reviews its own output — review must never silently follow whatever wrote the code. Fallback goes UP a tier (opus, not haiku): the reviewer is the safety net, so a deprecation event must not weaken it."
+
+  code-reviewer-skim:
+    model: haiku
+    effort: low
+    fallback: sonnet
+    notes: "Arth Decisions Phase 2 (decisions-selectors Decision c): skim tier for /review-pr Step 2 ONLY when the pr_triage gate says skim at confidence >=0.8 with no auth/blocker noul in its act band; every other path keeps code-reviewer's own pin above (never downgrade on low confidence). Lookup-only alias — there is NO agents/code-reviewer-skim.md, so --apply-model-policy (filename-driven loop, install.sh handle_apply_model_policy) never visits it and suite 25 stays idempotent; code-reviewer's own pin is unchanged. If that loop is ever refactored to iterate policy keys, allowlist this key as intentionally virtual."
+
+  completion-verifier:
+    model: sonnet
+    fallback: haiku
+    notes: "Traceability/completeness checks against skill inputs; structured reasoning; Sonnet adequate"
+
+  competitive-analyst:
+    model: sonnet
+    fallback: haiku
+    notes: "Long methodology prompt; research synthesis; Sonnet right tier"
+
+  content-strategist:
+    model: sonnet
+    fallback: haiku
+    notes: "Long writer prompt; creative writing needs Sonnet quality"
+
+  design-studio-create:
+    model: opus
+    effort: medium
+    fallback: sonnet
+    notes: "Hub agent: orchestration + creative judgment; medium effort since most work delegates to sub-agents"
+
+  design-studio-critique:
+    model: haiku
+    fallback: sonnet
+    notes: "Demoted from sonnet to haiku: rubric evaluation (4 Lenses); bounded scorecard; saves 3x per critique"
+
+  design-studio-think:
+    model: sonnet
+    fallback: haiku
+    notes: "Design thinking synthesis; Sonnet for creative + analytical balance"
+
+  design-spec-writer:
+    model: sonnet
+    effort: medium
+    fallback: haiku
+    notes: "Writes structured design spec from PRD + design-studio-think output. Sonnet for structured-output reliability; haiku fallback acceptable for cost-pressured runs."
+
+  domain-hunter:
+    model: sonnet
+    fallback: haiku
+    notes: "Demoted from opus to sonnet: mostly tool calls + comparison; reasoning bounded; ~1.7x cheaper"
+
+  explore-light:
+    model: haiku
+    fallback: sonnet
+    notes: "Fast codebase scan; Haiku is intentional (cost = 1x); this is the cheap scout agent"
+
+  frontend:
+    model: sonnet
+    fallback: haiku
+    notes: "Frontend implementation; needs Sonnet reasoning for React/TS patterns"
+
+  gamma-builder:
+    model: sonnet
+    fallback: haiku
+    notes: "Gamma slide deck builder; structured generation = Sonnet"
+
+  gtm-expert:
+    model: opus
+    effort: high
+    fallback: sonnet
+    notes: "Long synthesis across 6 GTM methodologies; quality > cost"
+
+  meeting-prep:
+    model: haiku
+    fallback: sonnet
+    notes: "Structured agenda + research tasks; Haiku adequate for templated output"
+
+  ops:
+    model: haiku
+    fallback: sonnet
+    notes: "Ops tasks are mechanical (start/stop/test/git); Haiku adequate — sonnet fallback + troubleshooter escalation cover the judgment tail"
+
+  performance:
+    model: sonnet
+    fallback: haiku
+    notes: "Performance audit; Sonnet for profiling analysis and optimization reasoning"
+
+  product-manager:
+    model: opus
+    effort: high
+    fallback: sonnet
+    notes: "Used by /implementation-plan's full debate — Opus + effort:high lifts spec quality. NOTE: /planning's lightweight PRD draft uses the planning-product-manager key (sonnet) instead, to stay cheap."
+
+  # ── /planning-scoped tiers ──────────────────────────────────────────────────
+  # /planning is the lightweight PRD/feasibility phase (sonnet by design); the full
+  # opus debate lives in /implementation-plan (which keeps the shared architect /
+  # product-manager / gtm-expert keys above at opus). These planning-* keys let the
+  # two phases tier independently from the same policy file.
+  planning-product-manager:
+    model: sonnet
+    fallback: sonnet
+    notes: "/planning PRD draft — scoped; sonnet keeps it cheap. Opus debate is /implementation-plan (product-manager)."
+  planning-architect:
+    model: sonnet
+    fallback: sonnet
+    notes: "/planning feasibility note — scoped; sonnet. Full architecture debate (opus) is /implementation-plan (architect)."
+  planning-gtm-expert:
+    model: sonnet
+    fallback: sonnet
+    notes: "/planning --gtm positioning brief — scoped; sonnet."
+
+  python-backend:
+    model: sonnet
+    fallback: haiku
+    notes: "Backend implementation; Sonnet for code quality; major beneficiary of M2 caching"
+
+  qa-baseline-updater:
+    model: sonnet
+    fallback: haiku
+    notes: "Updates golden baseline files; structured comparison = Sonnet"
+
+  qa-challenger:
+    model: sonnet
+    fallback: haiku
+    notes: "QA challenger role in debate; Sonnet for test reasoning"
+
+  qa-domain:
+    model: sonnet
+    fallback: haiku
+    notes: "Domain-specific QA; Sonnet for business rule validation"
+
+  qa-e2e-gen:
+    model: sonnet
+    fallback: haiku
+    notes: "E2E test generation; Sonnet for Playwright/Cypress test writing"
+
+  qa-e2e:
+    model: sonnet
+    fallback: haiku
+    notes: "E2E test execution + analysis; Sonnet for test reasoning"
+
+  qa-test-promoter:
+    model: haiku
+    fallback: sonnet
+    notes: "Test promotion decisions; structured classification = Haiku"
+
+  qa-visual:
+    model: sonnet
+    fallback: haiku
+    notes: "Visual diff reasoning; needs Sonnet multimodal judgment"
+
+  qa-ios:
+    model: sonnet
+    fallback: haiku
+    notes: "iOS simulator visual QA; same multimodal judgment as qa-visual, which delegates --platform=ios to it"
+
+  qa:
+    model: sonnet
+    fallback: haiku
+    notes: "Core QA agent; Sonnet right tier for validation + test authoring"
+
+  reviewer:
+    model: sonnet
+    fallback: haiku
+    notes: "General reviewer; Sonnet for code + doc review quality"
+
+  setup:
+    model: sonnet
+    fallback: haiku
+    notes: "Project setup guidance; Sonnet for multi-step configuration reasoning"
+
+  solution-presenter:
+    model: sonnet
+    fallback: haiku
+    notes: "Solution presentation; structured narrative = Sonnet"
+
+  sre:
+    model: sonnet
+    fallback: haiku
+    notes: "SRE operations; Sonnet for incident diagnosis and runbook reasoning"
+
+  stakeholder-reporter:
+    model: haiku
+    fallback: sonnet
+    notes: "Stakeholder report generation; templated structured output = Haiku"
+
+  troubleshooter:
+    model: sonnet
+    fallback: haiku
+    notes: "Debugging and diagnosis; Sonnet for root-cause reasoning chains"
+
+  tweet-triage:
+    model: haiku
+    fallback: sonnet
+    notes: "Tweet classification and triage; bounded classification = Haiku"
+
+  user-researcher:
+    model: sonnet
+    fallback: haiku
+    notes: "User interview synthesis; Sonnet for qualitative analysis"

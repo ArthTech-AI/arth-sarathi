@@ -1,0 +1,32 @@
+name: Codex adapter contracts
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  codex-contracts:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.11'
+          - os: macos-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Python contracts (no model calls)
+        run: python3 -m unittest discover -s tests/codex -p 'test_*.py'
+      - name: Installer contracts
+        run: node --test tests/codex/install.test.cjs tests/codex/dual-host-setup.test.cjs tests/codex/project-artifacts.test.cjs
+      - name: Compile every harness
+        run: bash scripts/compile-harness.sh --harness all --out "$RUNNER_TEMP/arth-harnesses"

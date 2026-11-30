@@ -1,0 +1,32 @@
+# verified: 2026-09-19 — two sources: docs.fireworks.ai/serverless/pricing.md (raw, Standard tier) and
+# fireworks.ai/models/fireworks/glm-5p3 (model page). Served + tool use + streamed tool call
+# verified live the same day on the Anthropic wire (scripts/provider-registry.sh discover).
+# Fireworks-hosted GLM 5.3 — successor of glm-5p2 (glm-fireworks.yml). Its own file so it is probed
+# and admitted on its own record (a descriptor is admitted by its FIRST model's probe).
+name: glm5p3-fireworks
+kind: model-provider
+wire: openai-compatible
+hosting: api
+endpoint: https://api.fireworks.ai/inference/v1
+auth_env: FIREWORKS_API_KEY         # NAME only — value lives in ~/.arthai/.env (600)
+anthropic_wire:                     # verified live 2026-09-19 — the wire Claude Code (and arth-proxy) uses.
+  messages_url: https://api.fireworks.ai/inference/v1/messages   # /v1/messages and /inference/anthropic/v1/messages are 404
+  auth_header: x-api-key            # Authorization: Bearer is accepted too
+  strip_fields:
+    - safeguards                    # HTTP 400 "Extra inputs are not permitted, field: 'safeguards'" (claude-cli 2.1.278)
+    - metadata                      # accepted, but carries the Anthropic account_uuid + device_id — a third party has no use for it
+  count_tokens: false               # POST …/messages/count_tokens → 404; Claude Code falls back to an estimate
+models:
+  accounts/fireworks/models/glm-5p3:
+    model_id_dated: TBD-verify      # no dated variant in the Fireworks catalog
+    tier_hint: execution
+    context_window: 1048576          # catalog context_length (live /v1/models, 2026-09-19)
+    pricing:                        # USD/1M, Standard serverless tier
+      input: 1.40
+      output: 4.40
+      cache_read: 0.26              # Fireworks' documented cached-input price
+    supports:
+      tool_use: true                # catalog supports_tools: true — confirmed live (two-turn tool use)
+      prompt_caching: false         # not verified as an explicit API feature — see deepseek-fireworks.yml note
+      streaming: true
+      system_prompt: true

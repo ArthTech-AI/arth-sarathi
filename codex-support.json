@@ -1,0 +1,803 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "routing": {
+      "status": "adapted",
+      "requires": [],
+      "body": "skills/routing/codex.md",
+      "verification": "Codex routing adapter defines the same SPEED rubric, discovers only project-installed Codex skills/agents, and avoids Claude-only /skills and triage-hook assumptions. Contract tests validate these boundaries; live invocation behavior depends on the installed Codex CLI."
+    },
+    "deploy-ios": {
+      "status": "adapted-preview",
+      "requires": [
+        "xcodebuild",
+        "xcrun"
+      ],
+      "body": "skills/deploy-ios/codex.md",
+      "verification": "Codex adapter translates the iOS workflow and gates device/release side effects with explicit approval. Requires macOS/Xcode and authorized Apple signing; live simulator and upload paths are not verified in this environment."
+    },
+    "issue": {
+      "status": "adapted",
+      "requires": [
+        "gh"
+      ],
+      "verification": "Codex CLI 0.155.1: explicit list smoke passed with offline GitHub fixture on 2026-09-19. GitHub writes are not live-verified."
+    },
+    "consulting": {
+      "status": "adapted-preview",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/consulting/codex.md",
+      "resources": {
+        "consulting_router.py": "skills/consulting/consulting_router.py"
+      },
+      "verification": "Codex adapter phase routing, prerequisite gates, shared clients/<slug> scope, and explicit initialization authorization are contract-tested. Live Codex invocation is unverified; source workflow schema/root inconsistencies remain guarded at handoff.",
+      "description": "Coordinate six client consulting phases through available workflows, shared client artifacts, prerequisite checks, and approval-gated engagement state."
+    },
+    "engagement-tracker": {
+      "status": "adapted-preview",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/engagement-tracker/codex.md",
+      "resources": {
+        "scripts/safe_outputs.py": "skills/engagement-tracker/scripts/safe_outputs.py"
+      },
+      "verification": "Codex adapter preserves the shared engagement.json schema and clients/<slug>/ tracking paths. Eight deterministic tests cover explicit save approval, client/path containment, append-only logs, stale-write rejection, JSON schema and unrelated-file preservation. Default Codex CLI read-only smoke could not start: in-process app-server initialization returned Operation not permitted; no hook trust or settings were changed.",
+      "description": "Review client engagement status and preview evidence-based updates or milestone changes with explicit, protected saves."
+    },
+    "perf": {
+      "status": "adapted-preview",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/perf/codex.md",
+      "resources": {
+        "scripts/measurements.py": "skills/perf/scripts/measurements.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py"
+      },
+      "verification": "Codex contract tests validate measured before/after comparability, arithmetic, missing/incomplete evidence rejection, unique scoped report writes, and compiled resource contracts. No live performance run or improvement claim is qualified.",
+      "description": "Audit or optimize a scoped code path, validate changes, and report comparable measured performance results when available."
+    },
+    "welcome": {
+      "status": "adapted",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/welcome/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Codex CLI 0.155.1: installed live fixture smoke resolved the shared calibrated project profile, showed the marketer-specific outcome menu, wrote USER_ROLE=marketer only in the project's shared .claude/.claude-agents.conf, preserved its comment and all existing settings, and did not invoke a workflow. This qualifies the role-aware front door; follow-up route execution remains conditional on the selected installed skill/capability, and Claude specialist fan-out remains inline/conditional.",
+      "description": "Present a role-aware welcome menu and route plain-language goals using scoped shared project and organization context."
+    },
+    "wizard": {
+      "status": "adapted",
+      "body": "skills/wizard/codex.md",
+      "requires": [],
+      "resources": {
+        "scripts/wizard-state.py": "skills/wizard/state.py"
+      },
+      "verification": "Codex CLI 0.155.1 / gpt-5.6-luna: installed status and resume sessions read a fixture-seeded Claude-compatible checkpoint and reported marketer role, completed step, saved summary and next step; a separate session resolved the shared USER_ROLE config. All three were read-only and left the checkpoint unchanged. Five helper/installer contracts cover start, complete, reset, shared-schema preservation, revision conflicts and symlinks."
+    },
+    "brainstorm": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/brainstorm/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py"
+      },
+      "verification": "Codex CLI 0.155.1: live project fixture loaded and cited the same calibrated .claude/project-profile.md consumed by Claude; no-write brainstorm left Git unchanged. A separate explicit-acceptance turn appended one dated, sourced convention through shared-knowledge.py with the expected SHA256, and changed only .claude/knowledge/shared/conventions.md. This qualifies local project context and guarded write-back; organization-memory and cross-model answer equivalence remain subject to the configured shared store and model."
+    },
+    "explore": {
+      "status": "adapted",
+      "body": "skills/explore/codex.md",
+      "requires": [
+        "rg"
+      ],
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: installed read-only exploration smoke found and cited the implementation and test, ignored an unrelated false lead, and preserved all fixture files and Git state on 2026-09-20. Independent worker behavior is conditional on runtime availability."
+    },
+    "onboard": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/onboard/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Codex CLI 0.155.1: local onboarding smoke passed with shared profile/constraints and neighboring-scope exclusion on 2026-09-19. Remote MCP and full onboarding parity remain unverified."
+    },
+    "opportunity-map": {
+      "status": "adapted",
+      "body": "skills/opportunity-map/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "description": "Build a sourced opportunity matrix, weighted priority scores, three-wave roadmap, and department recommendations from shared client discovery files.",
+      "verification": "Five deterministic contracts verify source output paths, weighted scoring rubric, evidence and unknown handling, prerequisite scope, and explicit save/overwrite requirements. Live Codex generation and safe file writing remain unverified; market research is intentionally not part of this local analysis workflow."
+    },
+    "implement": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/implement/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Codex CLI 0.155.1 with ChatGPT login: routed gpt-5.6-luna fixture implementation, skill/context-helper reads, file verification and per-user capacity accounting passed on 2026-09-19. Broader implementation parity remains unverified. End-to-end local implementation \u2192 native review \u2192 QA fixture passed seven checks on 2026-09-20, including independent acceptance and a valid verification receipt."
+    },
+    "review-pr": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/review-pr/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: routed local review detected a planted invoice defect and returned no findings for a clean control on 2026-09-19. Both loaded the skill/context helper and preserved reviewed files. Remote PR review and broader quality parity remain unverified.",
+      "description": "Review local changes, branch comparisons or explicit PRs with scoped context and actionable file/line findings; report results locally."
+    },
+    "planning": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/planning/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Native current-session adapter; local contract validation in progress. External/deployed modes are not live-certified.",
+      "description": "Plan a scoped change using project context, dependencies and acceptance checks; write a durable plan when requested."
+    },
+    "fix": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/fix/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Native current-session adapter; local contract validation in progress. External/deployed modes are not live-certified.",
+      "description": "Diagnose and fix a reported regression with scoped context, exact-patch constraints when enabled, and meaningful regression checks."
+    },
+    "qa": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/qa/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Codex CLI 0.155.1 / gpt-5.6-luna: native QA failure and precheck success controls passed with real tests, preserved source and receipts outside protected .agents. Other/deployed modes remain unverified.",
+      "description": "Run scoped local or explicitly selected deployed QA; retain local verification receipts and report unavailable coverage honestly."
+    },
+    "qa-incident": {
+      "status": "adapted-preview",
+      "requires": [],
+      "body": "skills/qa-incident/codex.md",
+      "resources": {},
+      "verification": "Deterministic source-boundary, explicit-save and compiler/install contracts pass. Not runtime-certified; live interactive behavior and escalation-state integration remain unverified.",
+      "description": "Draft and explicitly save a grounded QA incident from an interactive issue report or verified escalation resolution."
+    },
+    "incident": {
+      "status": "adapted-preview",
+      "requires": [
+        "bash",
+        "python3"
+      ],
+      "body": "skills/incident/codex.md",
+      "resources": {
+        "triage.py": "skills/incident/triage.py",
+        "scripts/decisions.sh": "skills/_lib/decisions.sh",
+        "scripts/decisions.py": "skills/_lib/decisions.py",
+        "scripts/decisions-state.sh": "skills/_lib/decisions-state.sh",
+        "scripts/decisions-state.py": "skills/_lib/decisions-state.py",
+        "_lib/decisions/incident/classify.json": "skills/_lib/decisions/incident/classify.json",
+        "_lib/decisions/incident/consistency.json": "skills/_lib/decisions/incident/consistency.json"
+      },
+      "verification": "Keyword classification, production-authorization boundaries, external-integration claims, routing limits, and compiler/catalog packaging are contract-tested. Codex runtime, live integrations, and production actions are unverified.",
+      "description": "Triage incidents from available read-only evidence, route to installed workflows, and record verified outcomes with explicit gates for live changes."
+    },
+    "qa-learn": {
+      "status": "adapted",
+      "requires": [
+        "bash",
+        "python3"
+      ],
+      "body": "skills/qa-learn/codex.md",
+      "resources": {
+        "qa_learn.py": "skills/qa-learn/qa_learn.py",
+        "scripts/decisions.sh": "skills/_lib/decisions.sh",
+        "scripts/decisions.py": "skills/_lib/decisions.py"
+      },
+      "verification": "Deterministic QA inventory/prune-scope/read-only and compiler/install resource contracts pass. Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live read-only review passed in an isolated shared-store fixture on 2026-09-22; packaged inventory helper ran, incident/bug-pattern metrics matched, Arth Decisions status was correctly omitted when off, and no files changed. Pruning, external integrations and native worker delegation remain host-dependent and are not claimed.",
+      "description": "Review shared project QA knowledge metrics and prune only explicitly requested, verifiably stale entries."
+    },
+    "precheck": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/precheck/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Codex CLI 0.155.1 / gpt-5.6-luna: native QA failure and precheck success controls passed with real tests, preserved source and receipts outside protected .agents. Other/deployed modes remain unverified.",
+      "description": "Run required local checks before shipping, detect stale verification evidence, and continue publishing only when already authorized."
+    },
+    "pr": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git",
+        "gh"
+      ],
+      "body": "skills/pr/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Native current-session adapter; local contract validation in progress. External/deployed modes are not live-certified.",
+      "description": "Prepare and publish an authorized task-scoped pull request; verify checks and reviewed head before an authorized merge."
+    },
+    "goal": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/goal/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/workflow.py": "bin/codex-workflow.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Shared-state, revision, archive, pause/resume, approval-gate and verification-receipt contracts pass. Native multi-agent availability, host cancellation, live repository writes and automatic continuation are not runtime-certified; hooks remain pending validation. Live Codex isolated smoke passed with protected-file and no-side-effect checks.",
+      "description": "Drive one objective with shared Claude/Codex checkpoints, acceptance evidence and resumable native execution."
+    },
+    "autopilot": {
+      "status": "adapted-preview",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/autopilot/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/workflow.py": "bin/codex-workflow.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Shared checkpoint contract tests passed, including stale-write refusal, pause/resume and actual verification receipts. Native subagent availability, host cancellation, live repository operations, automatic continuation and external shipping modes are not runtime-certified; hooks remain pending validation.",
+      "description": "Work an authorized backlog through classify, implement, review, QA and PR phases with shared resumable state."
+    },
+    "continue": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/continue/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/workflow.py": "bin/codex-workflow.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Shared Claude/Codex checkpoint contracts passed, including stale-write refusal, pause/resume and actual verification receipts. Live multi-agent and external shipping modes remain under validation.",
+      "description": "Recover unfinished project work from shared checkpoints, session summaries and scoped transcript evidence."
+    },
+    "calibrate": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/calibrate/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py",
+        "scripts/arth-memory.sh": "skills/_lib/arth-memory.sh",
+        "scripts/kg-ingest.sh": "skills/knowledge-graph/kg-ingest.sh",
+        "scripts/kg-query.sh": "skills/knowledge-graph/kg-query.sh",
+        "scripts/kg-write.sh": "skills/knowledge-graph/kg-write.sh",
+        "references/codex-phase-contract.md": "skills/calibrate/references/codex-phase-contract.md"
+      },
+      "verification": "Codex CLI 0.155.1 / gpt-5.6-luna: live rescan fixture updated the shared profile, preserved an authored tenant-isolation constraint, built and queried the actual shared graph, matched Claude/Codex context views, preserved protected files and made no commit. Local shared-material, scope, conflict, expected-hash and packaging contracts passed. Full mode, remote hydrate/push and organization replicas remain unqualified."
+    },
+    "client-discovery": {
+      "status": "adapted",
+      "body": "skills/client-discovery/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/safe_outputs.py": "skills/client-discovery/scripts/safe_outputs.py"
+      },
+      "description": "Collect a complete client intake, build an evidence-grounded readiness assessment, and create the shared six-file discovery set for Claude and Codex consumers.",
+      "verification": "Codex CLI 0.155.1: disposable read-only intake smoke captured supplied healthcare, company-size, revenue, SaaS, and technology answers, asked only for missing legal/brand name, wrote no artifacts, and left fixture Git state unchanged. Eight deterministic tests cover the 13-question intake contract, schema-versioned JSON profile, fixed shared-root output set, traversal/symlink rejection, no-clobber behavior, authorized scoped replacement, unrelated-file preservation, and installation packaging. Full five-document analysis and live competitive research remain unverified."
+    },
+    "memory-setup": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/memory-setup/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py",
+        "scripts/arth-memory.sh": "skills/_lib/arth-memory.sh",
+        "scripts/kg-ingest.sh": "skills/knowledge-graph/kg-ingest.sh",
+        "scripts/kg-query.sh": "skills/knowledge-graph/kg-query.sh",
+        "scripts/kg-write.sh": "skills/knowledge-graph/kg-write.sh"
+      },
+      "verification": "Shared material, scope, conflicting-copy, expected-hash and actual graph build/query contracts passed. Live calibration and remote hydrate/replica modes remain under validation."
+    },
+    "magazine-generator": {
+      "status": "adapted",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/magazine-generator/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/validate.py": "skills/magazine-generator/validate.py"
+      },
+      "verification": "Codex CLI 0.155.1: installed workflow generated a ten-page responsive magazine from a calibrated profile/domain fixture, avoided inventing traction/origin/contact claims, and passed its independent HTML/privacy validator after fixing a missing third dark panel. Verified keyboard/touch navigation, combined Google Fonts stylesheet, ten dots/page IDs, inline-only CSS/JS, placeholders, secrets, internal URLs, and workstation-path checks. Only the requested magazine artifact changed beyond installer metadata."
+    },
+    "wiki-knowledge-base": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/wiki-knowledge-base/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py",
+        "scripts/arth-memory.sh": "skills/_lib/arth-memory.sh",
+        "scripts/kg-ingest.sh": "skills/knowledge-graph/kg-ingest.sh",
+        "scripts/kg-query.sh": "skills/knowledge-graph/kg-query.sh",
+        "scripts/kg-write.sh": "skills/knowledge-graph/kg-write.sh"
+      },
+      "verification": "Shared material, scope, conflicting-copy, expected-hash and actual graph build/query contracts passed. Live calibration and remote hydrate/replica modes remain under validation."
+    },
+    "knowledge-graph": {
+      "status": "support-only",
+      "entrypoint": true,
+      "category": "development",
+      "description": "Build, query, and safely maintain Arth's shared knowledge graph across Claude and Codex.",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/knowledge-graph/codex.md",
+      "resources": {
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/shared-knowledge.py": "skills/_lib/shared-knowledge.py",
+        "scripts/arth-memory.sh": "skills/_lib/arth-memory.sh",
+        "scripts/kg-ingest.sh": "skills/knowledge-graph/kg-ingest.sh",
+        "scripts/kg-query.sh": "skills/knowledge-graph/kg-query.sh",
+        "scripts/kg-write.sh": "skills/knowledge-graph/kg-write.sh"
+      },
+      "verification": "Shared material, scope, conflicting-copy, expected-hash and actual graph build/query contracts passed. Live calibration and remote hydrate/replica modes remain under validation."
+    },
+    "pitch-generator": {
+      "status": "adapted",
+      "body": "skills/pitch-generator/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/write-deliverable.py": "skills/pitch-generator/scripts/write-deliverable.py"
+      },
+      "description": "Draft a sourced consulting proposal, executive summary, or nine-slide deck from shared client discovery and opportunity files, then save only after review and explicit approval.",
+      "verification": "Six deterministic contracts verify all formats and layouts, source/unknown handling, fixed client output paths, traversal/symlink refusal, explicit create/overwrite authorization, and expected-hash recheck. Disposable live Codex smoke was blocked before model execution because the in-process app-server returned Operation not permitted; no hook trust/config was changed."
+    },
+    "revert-check": {
+      "status": "adapted",
+      "body": "skills/revert-check/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/revert-check.py": "skills/revert-check/revert-check.py"
+      },
+      "verification": "Codex CLI 0.155.1 / gpt-5.6-luna live installed-skill fixture passed: it detected a deliberate large deletion, identified PR #928, and left all project files and Git state unchanged. Five read-only helper contracts cover thresholds, exits, missing baselines, and state preservation."
+    },
+    "marker": {
+      "status": "adapted-preview",
+      "body": "skills/marker/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/marker.py": "skills/_lib/marker.py"
+      },
+      "verification": "Native helper contracts validated; explicit preview pending live workflow and dashboard acceptance."
+    },
+    "market-research": {
+      "status": "adapted",
+      "body": "skills/market-research/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/evidence-ledger.py": "skills/market-research/scripts/evidence-ledger.py"
+      },
+      "description": "Produce client-scoped industry and competitive research with live source citations, dates, and a validated evidence ledger.",
+      "verification": "Eight deterministic ledger and source-contract tests pass. Codex CLI 0.155.1 live smoke was blocked before model execution by in-process app-server initialization (Operation not permitted); no hooks or trust settings changed. Real current market-source retrieval remains dependent on actual browser availability and is never inferred from model memory."
+    },
+    "skills": {
+      "status": "adapted",
+      "body": "skills/skills/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/catalog.py": "skills/_lib/catalog.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: default-installed catalog returned complete quality and cross-category keyword matches with exact descriptions, adapter status and integrity; after an intentional entrypoint edit it reported `modified`. Seven independent checks passed. Report: tests/reports/skills-catalog-20260920T221138/summary.json (source commit d78984b24b7f97130cd78061bf5057d65d6681f0)."
+    },
+    "schedule-routine": {
+      "status": "adapted-preview",
+      "body": "skills/schedule-routine/codex.md",
+      "requires": [],
+      "verification": "Native capability-bound routine draft/management adapter. Actual scheduled create/run/list/delete requires an available host scheduler; CLI activation unverified."
+    },
+    "setup": {
+      "status": "adapted-preview",
+      "body": "skills/setup/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/setup.py": "skills/_lib/codex-setup.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Native registration helpers and preservation contracts; service/model/export acceptance required for selected deployment."
+    },
+    "solution-architect": {
+      "status": "adapted-preview",
+      "body": "skills/solution-architect/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/write-deliverable.py": "skills/solution-architect/scripts/write-deliverable.py"
+      },
+      "verification": "Adapter, guarded writer and compiled-install resource contracts passed. Live Codex workflow execution was blocked by in-process app-server initialization (Operation not permitted); vendor capabilities, costs and deployment details remain unverified unless sourced from approved client inputs."
+    },
+    "router-setup": {
+      "status": "adapted-preview",
+      "body": "skills/router-setup/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/setup.py": "skills/_lib/codex-setup.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Native registration helpers and preservation contracts; service/model/export acceptance required for selected deployment."
+    },
+    "otel-setup": {
+      "status": "adapted-preview",
+      "body": "skills/otel-setup/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/setup.py": "skills/_lib/codex-setup.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Native registration helpers and preservation contracts; service/model/export acceptance required for selected deployment."
+    },
+    "extensions-list": {
+      "status": "adapted",
+      "body": "skills/extensions-list/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/extensions.py": "skills/_lib/extensions.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live disposable-fixture run of tests/codex/extensions-smoke.py exercised list/status/waive/disable/enable against Claude-authored shared state. The exact waiver and disable rationale were applied; disable history, re-enable state, authored/unknown fields and all other fixture files were preserved. Status reported stale/missing evidence and skipped freshness comparison without a commit. This qualifies the shared state workflows, not downstream rule enforcement."
+    },
+    "extensions-status": {
+      "status": "adapted",
+      "body": "skills/extensions-status/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/extensions.py": "skills/_lib/extensions.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live disposable-fixture run of tests/codex/extensions-smoke.py exercised list/status/waive/disable/enable against Claude-authored shared state. The exact waiver and disable rationale were applied; disable history, re-enable state, authored/unknown fields and all other fixture files were preserved. Status reported stale/missing evidence and skipped freshness comparison without a commit. This qualifies the shared state workflows, not downstream rule enforcement."
+    },
+    "extensions-enable": {
+      "status": "adapted",
+      "body": "skills/extensions-enable/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/extensions.py": "skills/_lib/extensions.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live disposable-fixture run of tests/codex/extensions-smoke.py exercised list/status/waive/disable/enable against Claude-authored shared state. The exact waiver and disable rationale were applied; disable history, re-enable state, authored/unknown fields and all other fixture files were preserved. Status reported stale/missing evidence and skipped freshness comparison without a commit. This qualifies the shared state workflows, not downstream rule enforcement."
+    },
+    "extensions-disable": {
+      "status": "adapted",
+      "body": "skills/extensions-disable/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/extensions.py": "skills/_lib/extensions.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live disposable-fixture run of tests/codex/extensions-smoke.py exercised list/status/waive/disable/enable against Claude-authored shared state. The exact waiver and disable rationale were applied; disable history, re-enable state, authored/unknown fields and all other fixture files were preserved. Status reported stale/missing evidence and skipped freshness comparison without a commit. This qualifies the shared state workflows, not downstream rule enforcement."
+    },
+    "extensions-waive": {
+      "status": "adapted",
+      "body": "skills/extensions-waive/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/extensions.py": "skills/_lib/extensions.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live disposable-fixture run of tests/codex/extensions-smoke.py exercised list/status/waive/disable/enable against Claude-authored shared state. The exact waiver and disable rationale were applied; disable history, re-enable state, authored/unknown fields and all other fixture files were preserved. Status reported stale/missing evidence and skipped freshness comparison without a commit. This qualifies the shared state workflows, not downstream rule enforcement."
+    },
+    "docs": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/docs/codex.md",
+      "resources": {
+        "scripts/toolkit-workspace.py": "scripts/codex-toolkit-workspace.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live source-checkout fixtures qualified `/docs audit`, `/docs check` failure/success, and `/docs write` for a new skill page. The generated page met every required section, both documentation generators and their --check modes passed with zero final warnings, and no files were staged or committed. Workspace resolution and missing-prerequisite behavior are contract-tested; npm installs still require an actual toolkit source checkout for maintainer docs."
+    },
+    "eval": {
+      "status": "adapted-preview",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/eval/codex.md",
+      "resources": {
+        "scripts/toolkit-workspace.py": "scripts/codex-toolkit-workspace.py"
+      },
+      "verification": "Native preview: installed workspace-resolution contracts validate explicit source checkout and CLI-origin discovery; full workflow execution requires the actual Arth source checkout and mode-specific dependencies."
+    },
+    "restart": {
+      "status": "adapted",
+      "body": "skills/restart/codex.md",
+      "requires": [
+        "python3",
+        "git",
+        "ps",
+        "lsof"
+      ],
+      "resources": {
+        "scripts/local-operations.py": "skills/_lib/local-operations.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Real local process identity, restart, health failure and foreign-process preservation fixtures; external platform modes remain unverified. Live Codex isolated smoke passed with protected-file and no-side-effect checks."
+    },
+    "deploy": {
+      "status": "adapted",
+      "body": "skills/deploy/codex.md",
+      "requires": [
+        "python3",
+        "git",
+        "ps",
+        "lsof"
+      ],
+      "resources": {
+        "scripts/local-operations.py": "skills/_lib/local-operations.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Real local process identity, restart, health failure and foreign-process preservation fixtures; external platform modes remain unverified. Live Codex isolated smoke passed with protected-file and no-side-effect checks."
+    },
+    "sre": {
+      "status": "adapted",
+      "body": "skills/sre/codex.md",
+      "requires": [
+        "python3",
+        "git",
+        "ps",
+        "lsof"
+      ],
+      "resources": {
+        "scripts/local-operations.py": "skills/_lib/local-operations.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Real local process identity, restart, health failure and foreign-process preservation fixtures; external platform modes remain unverified. Live Codex isolated smoke passed with protected-file and no-side-effect checks."
+    },
+    "scan": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/scan/codex.md",
+      "resources": {
+        "templates/CLAUDE.md.template": "templates/CLAUDE.md.template"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: services mode passed placeholder-population and authored-section-preservation controls; full mode passed all five sections against package, Docker, CI, Prisma and environment fixtures on 2026-09-20. Independently checked facts, unknowns, no environment-value leakage, preserved authored constraints and unchanged non-target files/Git state."
+    },
+    "templates": {
+      "status": "adapted",
+      "requires": [],
+      "body": "skills/templates/codex.md",
+      "resources": {},
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: installed live fixture runs passed all seven deliverable types, the seven-choice menu, and an explicitly requested save to a previously absent path. Status and meeting reports inspected local files/Git; design critique labeled its supplied description; user-persona output labeled inferences and missing research. The save control wrote only the requested file; all other fixture files were unchanged, and Git recorded only that requested deliverable. No external research, remote sharing, or specialist delegation is claimed."
+    },
+    "share": {
+      "status": "adapted",
+      "requires": [
+        "python3"
+      ],
+      "body": "skills/share/codex.md",
+      "resources": {
+        "scripts/sanitize.py": "skills/share/sanitize.py"
+      },
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: default-installed Markdown, Slack, Twitter/X and HTML sharing passed 14 independent checks for secret/path leakage, structure, 280-character posts, HTML artifact scope and source preservation. Report: tests/reports/share-20260920T223811/summary.json (source commit a9d24674f2d436e1c317aae8b91e23c1112e619b)."
+    },
+    "tech-debt": {
+      "status": "adapted",
+      "requires": [],
+      "body": "skills/tech-debt/codex.md",
+      "resources": {},
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: default-installed audit passed 12 independent checks on 2026-09-20, including duplicate citations, ignore/cap handling, baseline delta/schema, append-only history, source integrity and no commit. Report: tests/reports/tech-debt-20260920T214912/summary.json (source commit 92b2c0445f7a0c932d0b780dbc57928b691d6ee1). This qualifies a single-session local audit; Claude-style independent auditor fan-out, hook telemetry and external actions are not claimed."
+    },
+    "implementation-plan": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/implementation-plan/codex.md",
+      "resources": {
+        "scripts/design-spec-drift.sh": "hooks/lib/design-spec-drift.sh"
+      },
+      "verification": "Deterministic plan-schema, mode/scope-constraint, sync-preservation, design-drift and compiler/install resource contracts pass. Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: live non-interactive --fast planning passed in an isolated disposable fixture on 2026-09-22; the plan preserved fixture PRD/instructions, recorded unresolved contract decisions, and made no source or network changes. Independent debate delegation, verifier and memory behavior remain host-dependent and are not claimed."
+    },
+    "roi-calculator": {
+      "status": "adapted",
+      "body": "skills/roi-calculator/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "roi_calculator.py": "skills/roi-calculator/roi_calculator.py"
+      },
+      "description": "Calculate transparent client initiative ROI, NPV, payback, and bounded sensitivity scenarios from confirmed inputs using the shared root clients workspace and a deterministic calculator.",
+      "verification": "Eleven deterministic tests cover independently recalculated 36-month cash flows, recurring cost accounting, missing inputs, bounds, scenario/portfolio output, stdin handling, helper packaging, and guarded writes to the canonical root clients workspace. Live Codex CLI smoke was blocked before model execution by in-process app-server initialization (Operation not permitted); no hooks or trust settings changed."
+    },
+    "deliverable-builder": {
+      "status": "adapted",
+      "body": "skills/deliverable-builder/codex.md",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "resources": {
+        "scripts/write-deliverable.py": "skills/deliverable-builder/scripts/write-deliverable.py"
+      },
+      "description": "Create one of seven evidence-grounded consulting deliverables in the shared client workspace with source-faithful sections and explicit save approval.",
+      "verification": "Eight deterministic contracts cover all seven formats, source/unknown citation requirements, safe client paths, exclusive create, versioned hash-checked replacement, and helper packaging. Live Codex CLI smoke was blocked before model execution by in-process app-server initialization (Operation not permitted); no hooks or trust settings changed."
+    },
+    "kb-architecture-diagram": {
+      "status": "adapted",
+      "requires": [
+        "python3",
+        "git"
+      ],
+      "body": "skills/kb-architecture-diagram/codex.md",
+      "resources": {},
+      "verification": "Codex CLI 0.155.1 / ChatGPT / gpt-5.6-luna: installed workflow rendered Mermaid and DOT from the shared existing graph, included the independently seeded cross-file edge, and preserved the graph and every existing file on 2026-09-20. External MCP publication remains conditional on actual active-host tool availability and is not covered by this local-render smoke."
+    },
+    "ship": {
+      "status": "adapted-preview",
+      "body": "skills/ship/codex.md",
+      "requires": [
+        "python3",
+        "git",
+        "gh"
+      ],
+      "resources": {
+        "scripts/shipping.py": "skills/_lib/shipping.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Local source-bound shipping gates and shared bounded CI retry state fixtures; external publication/monitor scenarios remain unverified."
+    },
+    "ci-fix": {
+      "status": "adapted-preview",
+      "body": "skills/ci-fix/codex.md",
+      "requires": [
+        "python3",
+        "git",
+        "gh"
+      ],
+      "resources": {
+        "scripts/shipping.py": "skills/_lib/shipping.py",
+        "scripts/verify.py": "bin/codex-verify.py"
+      },
+      "verification": "Local source-bound shipping gates and shared bounded CI retry state fixtures; external publication/monitor scenarios remain unverified."
+    },
+    "router": {
+      "status": "adapted-preview",
+      "body": "skills/router/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/router-operations.py": "skills/_lib/router-operations.py",
+        "scripts/setup.py": "skills/_lib/codex-setup.py",
+        "scripts/codex-route.py": "bin/codex-route.py",
+        "scripts/codex-memory.py": "bin/codex-memory.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Configured endpoint/auth/read/outcome fixtures, with no inferred model or quota; live router administration remains unverified."
+    },
+    "arth-setup": {
+      "status": "adapted-preview",
+      "body": "skills/arth-setup/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/platform-status.py": "skills/_lib/platform-status.py",
+        "scripts/setup.py": "skills/_lib/codex-setup.py",
+        "scripts/runtime-context.py": "skills/_lib/runtime-context.py"
+      },
+      "verification": "Installed read-only inventory and real bounded health contracts; service configuration and cloud execution require actual deployed runtime capabilities and authenticated live validation."
+    },
+    "cloud-setup": {
+      "status": "adapted-preview",
+      "body": "skills/cloud-setup/codex.md",
+      "requires": [
+        "python3"
+      ],
+      "resources": {
+        "scripts/platform-status.py": "skills/_lib/platform-status.py"
+      },
+      "verification": "Installed read-only inventory and real bounded health contracts; service configuration and cloud execution require actual deployed runtime capabilities and authenticated live validation."
+    }
+  }
+}
