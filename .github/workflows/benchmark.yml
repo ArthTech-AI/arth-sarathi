@@ -132,7 +132,7 @@ jobs:
 
       - name: Post PR comment
         if: always() && steps.key.outputs.has_key == 'true' && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
