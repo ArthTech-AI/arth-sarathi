@@ -227,7 +227,7 @@ jobs:
           echo "All plugins valid."
 
       - name: Upload compiled plugins as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: compiled-plugins-${{ github.event.pull_request.head.sha }}
           path: dist/plugins/
