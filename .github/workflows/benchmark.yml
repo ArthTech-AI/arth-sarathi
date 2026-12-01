@@ -44,7 +44,7 @@ jobs:
       COST_TOLERANCE: "0.05"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check for ANTHROPIC_API_KEY
         id: key
