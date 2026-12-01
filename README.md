@@ -47,11 +47,17 @@ You need [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 2.1
 /arth-setup
 ```
 
-4. Ask for a fix:
+4. Let it learn your project. `/arth-setup` offers this as its last step; you can also run it yourself at any time:
 
 ```text
-/fix "describe the bug in one sentence"
+/calibrate
 ```
+
+5. Use the work skills. Each one reads what `/calibrate` wrote:
+
+- A feature: `/planning csv-export -- let users download their orders as CSV`, then `/implement csv-export`.
+- A bug: `/fix "the login page returns 500 when the email has a plus sign"`.
+- Before you merge: `/qa` to run the checks, then `/pr` to open the pull request.
 
 From a terminal, this command does the same as step 1:
 
@@ -65,7 +71,7 @@ The full walk-through, with a sample bug to fix, takes about 5 minutes of your o
 
 - **Workflow skills.** `/fix`, `/pr`, `/qa`, `/planning`, `/implement`, `/review-pr` and more. Type `/` in Claude Code to see them all. Each skill sends a small team of specialist agents through the steps.
 - **Project knowledge.** `/calibrate` reads your code once and writes what it learned (conventions, domain rules, patterns) to `.claude/knowledge/`. Skills read it before they write code. A built-in knowledge graph keeps the same facts in `.claude/knowledge/graph/graph.jsonl`, updated at the end of each session.
-- **Routing.** A hook reads each prompt and suggests the skill or agent that fits. `model-policy.yml` sets which Claude model tier each agent uses. If you choose a second provider or a local model in `/arth-setup`, a model router on 127.0.0.1 sends execution agents there, and Claude keeps planning and review.
+- **Routing.** A hook reads each prompt and suggests the skill or agent that fits. `model-policy.yml` sets which Claude model tier each agent uses. If you choose a second provider or a local model in `/arth-setup`, a model router on 127.0.0.1 sends execution agents there, and Claude keeps planning and review. [Memory and routing](docs/memory-and-routing.md) explains both.
 - **Guard hooks.** Checks before risky shell commands and edits, lint after edits, test summaries. Every hook is listed in [what runs on your machine](docs/what-runs-on-your-machine.md#hooks).
 - **Arth Decisions.** Optional, off by default. See [Arth Decisions and privacy](docs/arth-decisions-and-privacy.md).
 
@@ -83,6 +89,7 @@ The full walk-through, with a sample bug to fix, takes about 5 minutes of your o
 |---|---|
 | [Install and first fix](docs/install-and-first-fix.md) | You are starting out |
 | [What runs on your machine](docs/what-runs-on-your-machine.md) | You want to check every hook, port, file and host before you trust it |
+| [Memory and routing](docs/memory-and-routing.md) | You want to know what `/calibrate` writes, how skills use it, and how prompts and models are routed |
 | [Arth Decisions and privacy](docs/arth-decisions-and-privacy.md) | You want to know what the Off, Local and Online modes send |
 | [Upgrade](docs/upgrade.md) | A new version is out |
 | [Uninstall](docs/uninstall.md) | You want to remove some or all of it |

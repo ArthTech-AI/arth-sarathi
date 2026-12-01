@@ -147,7 +147,9 @@ It runs on this machine only and needs no login or key for the choices below. It
 
 It ends with one status line, for example `intelligence: ✓ (…) · Arth Decisions: off · memory + routing: built in`.
 
-To skip the questions, type `/arth-setup local` instead. It sets up the dashboard (Docker needed), leaves Arth Decisions Off, and uses the built-in memory and routing.
+Last, it asks **Run /calibrate now?** `/calibrate` reads a project once and writes what it learned to `.claude/project-profile.md` and `.claude/knowledge/`, so that `/planning`, `/implement` and `/fix` follow its conventions. In your own project, pick **Run /calibrate now**. This sample project has two files and nothing to learn, so pick **Skip for now**. [Memory and routing](memory-and-routing.md) explains what it writes.
+
+To skip the questions, type `/arth-setup local` instead. It sets up the dashboard (Docker needed), leaves Arth Decisions Off, uses the built-in memory and routing, and ends with `Next: run /calibrate` instead of asking.
 
 You can run `/arth-setup` again at any time to change an answer.
 
@@ -166,12 +168,13 @@ Type this in Claude Code:
 What happens:
 
 1. Two prompt hooks read your message and add routing hints. They run on your machine and make no network call.
-2. The `/fix` skill checks that git is clean, syncs with `origin`, and sends a small team of agents to trace the bug. `--lite` uses two agents instead of three.
-3. Guard hooks run before each edit and each shell command. They can block a dangerous command; they never send anything.
-4. The skill writes the fix and runs the test.
-5. It asks you to check the fix yourself, with two answers: `ready` (looks good) or `issues` (describe what is wrong). For this demo, type `ready`.
-6. It then hands over to `/pr`, which commits the fix on a new branch, pushes the branch to `origin` (here the local `arth-demo-origin.git`) and tries to open a GitHub pull request. This sample project is not on GitHub, so that last part stops with an error, and that is expected.
-7. It ends with a short report: the root cause, the change and the test result.
+2. Because you skipped `/calibrate`, `/fix` first prints `Tip: run /calibrate first so this skill knows your project's conventions.` It is only a hint and the fix goes on.
+3. The `/fix` skill checks that git is clean, syncs with `origin`, and sends a small team of agents to trace the bug. `--lite` uses two agents instead of three.
+4. Guard hooks run before each edit and each shell command. They can block a dangerous command; they never send anything.
+5. The skill writes the fix and runs the test.
+6. It asks you to check the fix yourself, with two answers: `ready` (looks good) or `issues` (describe what is wrong). For this demo, type `ready`.
+7. It then hands over to `/pr`, which commits the fix on a new branch, pushes the branch to `origin` (here the local `arth-demo-origin.git`) and tries to open a GitHub pull request. This sample project is not on GitHub, so that last part stops with an error, and that is expected.
+8. It ends with a short report: the root cause, the change and the test result.
 
 `/fix` may also ask other questions, for example to confirm the scope of the change. Answer them in the chat.
 
@@ -198,7 +201,9 @@ Arth Intelligence is a local dashboard that lists your Claude Code sessions with
 
 ## Use it in your own project
 
-- Start Claude Code in your project and use the skills like any command: `/fix`, `/pr`, `/qa`, `/planning`. Type `/` to see them all.
+- Start Claude Code in your project and run `/arth-setup`, as in step 5.
+- Run `/calibrate` next, if you did not accept it at the end of `/arth-setup`. It reads your code once, shows what it found, and asks before it installs anything. Pick **Install all** or **Pick items**: with **Skip** it writes only `.claude/project-profile.md` and no knowledge base. See [memory and routing](memory-and-routing.md).
+- Then use the work skills. For a feature, plan it and then build it: `/planning csv-export -- let users download their orders as CSV`, then `/implement csv-export`. For a bug: `/fix "the login page returns 500 when the email has a plus sign"`. Before you merge: `/qa` to run the checks, then `/pr` to open the pull request. Type `/` to see every skill.
 - Commit the `CLAUDE.md` and `.gitignore` changes from the first start before you run `/fix`: it refuses to start while tracked files have uncommitted changes.
 - Ask questions about Arth itself with `/arth-help <question>`. It answers from these pages.
 - To remove everything later, see [uninstall](uninstall.md).

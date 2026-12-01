@@ -54,6 +54,15 @@ If no severity provided, assess automatically in Step 1.
 
 ## Execution Steps
 
+**Calibration hint (non-blocking).** Before the first step, run this
+deterministic file check. It only prints a hint: it never stops the skill,
+never prompts, and prints nothing once the project is calibrated.
+
+```bash
+_CAL_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+[ -f "$_CAL_ROOT/.claude/project-profile.md" ] || echo "Tip: run /calibrate first so this skill knows your project's conventions."
+```
+
 ### Step 0: Load Bug Context
 
 **Empty-arg handling (A1):** If `/fix` was invoked with no description and no

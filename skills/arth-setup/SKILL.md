@@ -414,6 +414,44 @@ if command -v jq >/dev/null 2>&1; then tmp="$(mktemp)" && jq '.posture="single"'
 # `posture` is additive and read by nothing shipped today; `mode` (the memory tier) is never touched.
 ```
 
+### 3e: Next step — offer /calibrate (every edition, last step)
+
+The last step of every successful interactive setup (this local path, and
+the cloud path after 4g). `/calibrate` reads the project once and writes
+`.claude/project-profile.md` and `.claude/knowledge/`, which `/planning`,
+`/implement`, `/fix` and the other work skills read. New users should run it
+before those skills. This step works the same in the open and pro editions:
+it is a deterministic file check plus one human checkpoint, never a gate.
+
+```bash
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+if [ -f "$REPO_ROOT/.claude/project-profile.md" ]; then
+  CALIBRATED=yes
+else
+  CALIBRATED=no
+fi
+```
+
+- `CALIBRATED=yes` → do not ask. Print
+  `Project already calibrated (.claude/project-profile.md). Run /calibrate rescan after big changes.`
+- `CALIBRATED=no` and non-interactive (`CLAUDE_AUTOPILOT=1` or `CI=true`)
+  → do not ask. Print `Next: run /calibrate`.
+- `CALIBRATED=no` otherwise → ask with AskUserQuestion (**CONTRACT** — ask
+  it even in Auto Mode; it is a human checkpoint, not a stack-shaping
+  question, so it does not count against the two-question ceiling):
+
+  > **Run /calibrate now?** It reads your project once so `/planning`,
+  > `/implement` and `/fix` follow your conventions.
+  > 1. **Run /calibrate now (Recommended)**
+  > 2. **Skip for now**
+
+  - **Run /calibrate now** → invoke the `/calibrate` skill (no arguments:
+    full calibration). Its own questions and checkpoints apply.
+  - **Skip for now** → print `Next: run /calibrate` and end.
+
+A failed or skipped calibration never changes the setup result above
+(fail-open).
+
 ## Step 4: Cloud — one integrated product, SSO once
 
 Cloud is **not à-la-carte**: it connects all three services + orchestrate as
@@ -596,6 +634,10 @@ unset ⇒ one clear line, decisions stays off, nothing else changes
 (fail-open). The mode comes from `decisions-setup`'s **How should Arth Decisions decide?**
 question (enforce by default, `off` on Local); `/arth-setup switch <off|shadow|enforce>
 decisions` changes it later without re-asking.
+
+### 4h: Next step
+
+End with **Step 3e** (offer `/calibrate`).
 
 ## Step 5: `switch <local|cloud|off> [intelligence|memory|router|decisions|all]` · `switch <shadow|enforce> decisions`
 
@@ -829,7 +871,11 @@ KG=""; for c in "$REPO_ROOT/.claude/skills/knowledge-graph/kg-ingest.sh" \
 
 Finish with the Step 3c health line (it uses the configured endpoint and
 reports `foreign` for a service that is not this setup's), the Step 3c-ii
-links and its `Docs: /arth-help …` line, and the new-session reminder. Expected open-edition line:
+links and its `Docs: /arth-help …` line, the new-session reminder, and then
+the Step 3e next step **without its question**: print
+`Next: run /calibrate` when `.claude/project-profile.md` is missing, or the
+already-calibrated line when it exists. `/arth-setup local` never asks.
+Expected open-edition line:
 
 ```
 intelligence: ✓ (http://localhost:4319) · Arth Decisions: off · memory + routing: built in

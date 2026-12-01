@@ -68,6 +68,15 @@ echo "planning" > .claude/verification-pending
 
 ## Execution Steps
 
+**Calibration hint (non-blocking).** Before the first step, run this
+deterministic file check. It only prints a hint: it never stops the skill,
+never prompts, and prints nothing once the project is calibrated.
+
+```bash
+_CAL_ROOT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+[ -f "$_CAL_ROOT/.claude/project-profile.md" ] || echo "Tip: run /calibrate first so this skill knows your project's conventions."
+```
+
 ### -1. Sub-Flag Dispatch (when sub-flag is present)
 
 **Skip this step if no sub-flag (`--design-spec-only`, `--check`, `--sync`) was passed.**
