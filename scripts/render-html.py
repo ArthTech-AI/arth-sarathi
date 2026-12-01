@@ -613,7 +613,7 @@ def render_html(md_path: Path, output_path: Path | None = None, project_dir: Pat
 {body_html}
   </article>
   <footer class="footer">
-    Rendered by <a href="https://github.com/ArthTech-AI/arth-sarathi">arth-sarathi</a> · render-html v{VERSION}
+    Rendered by <a href="https://github.com/ArthTech-AI/sarathi">sarathi</a> · render-html v{VERSION}
   </footer>
 </main>
 </div>

@@ -18,8 +18,8 @@ First public release of Arth Sarathi under the Apache License 2.0.
 - The plugin marketplace (`.claude-plugin/marketplace.json`) with twelve open
   plugins: `atlas`, `canvas`, `compass`, `cruise`, `forge`, `prime`, `prism`,
   `router`, `scalpel`, `sentinel`, `shield` and `spark`. Add it with
-  `/plugin marketplace add ArthTech-AI/arth-sarathi`, then install a plugin, for
-  example `/plugin install prime@arth-sarathi`.
+  `/plugin marketplace add ArthTech-AI/sarathi`, then install a plugin, for
+  example `/plugin install prime@sarathi`.
 - The source of the agents, skills and hooks the plugins are compiled from.
 - Documentation (`docs/`): install and first fix, what runs on your machine,
   Arth Decisions and privacy, troubleshooting, upgrade and uninstall.
@@ -27,5 +27,5 @@ First public release of Arth Sarathi under the Apache License 2.0.
   `CONTRIBUTING.md` (DCO sign-off), `CODE_OF_CONDUCT.md`, `SECURITY.md` and
   `GOVERNANCE.md`.
 
-[Unreleased]: https://github.com/ArthTech-AI/arth-sarathi/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/ArthTech-AI/arth-sarathi/releases/tag/v1.0.0
+[Unreleased]: https://github.com/ArthTech-AI/sarathi/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ArthTech-AI/sarathi/releases/tag/v1.0.0

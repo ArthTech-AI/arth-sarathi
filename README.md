@@ -35,8 +35,8 @@ You need [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 2.1
 
 <!-- install:start -->
 ```text
-/plugin marketplace add ArthTech-AI/arth-sarathi
-/plugin install prime@arth-sarathi
+/plugin marketplace add ArthTech-AI/sarathi
+/plugin install prime@sarathi
 ```
 <!-- install:end -->
 
@@ -56,7 +56,7 @@ You need [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 2.1
 From a terminal, this command does the same as step 1:
 
 ```bash
-claude plugin marketplace add ArthTech-AI/arth-sarathi && claude plugin install prime@arth-sarathi
+claude plugin marketplace add ArthTech-AI/sarathi && claude plugin install prime@sarathi
 ```
 
 The full walk-through, with a sample bug to fix, takes about 5 minutes of your own steps plus the time the fix runs: [install and first fix](docs/install-and-first-fix.md).
@@ -94,7 +94,7 @@ Inside Claude Code, `/arth-help <question>` answers from these same pages, with 
 
 | Repository | What it is |
 |---|---|
-| [ArthTech-AI/arth-sarathi](https://github.com/ArthTech-AI/arth-sarathi) | This plugin: skills, hooks, project knowledge and routing for Claude Code |
+| [ArthTech-AI/sarathi](https://github.com/ArthTech-AI/sarathi) | This plugin: skills, hooks, project knowledge and routing for Claude Code |
 | [ArthTech-AI/arth-intelligence-core](https://github.com/ArthTech-AI/arth-intelligence-core) | The local dashboard for your Claude Code sessions |
 
 Arth Memory and Arth Router are coming later, as separate projects.
@@ -106,6 +106,16 @@ This repository is the core edition. It runs on one machine for one person, need
 <!-- editions:end -->
 
 Using Arth with a team? See what Pro / Team adds and join the waitlist: https://getarth.ai/pro
+
+## Why the name
+
+In Sanskrit, *sārathi* means charioteer: the one who holds the reins, reads the ground, and keeps the horses steady while the warrior faces the fight.
+
+The best-known *sārathi* in Indian story is Krishna. On the morning of the great war at Kurukshetra, Arjuna, the finest archer of his age, asks to be driven into the open ground between the two armies. He wants to see whom he has to fight. He sees teachers, cousins, old friends. His bow slips from his hand and he sits down in the chariot, unable to go on. Krishna had promised not to take up arms in that war. He doesn't take the bow or fight in Arjuna's place. He stays at the reins and talks to him. He helps Arjuna see the situation clearly, reminds him what he is there to do, and leaves the choice with him. That conversation became the Bhagavad Gita. Krishna then drives him through eighteen days of battle: he positions the chariot, warns of what is coming, and turns it when turning is wiser than charging.
+
+That is the relationship we wanted for this tool. You are the one in the fight: the codebase, the deadline, the bug at two in the morning. Arth Sarathi doesn't take your place. It holds the reins on the parts that wear you down. It reads the ground first, steers each task to the right workflow, warns you before a risky step, and checks the work before it leaves your hands. The decisions stay yours, as the bow stayed Arjuna's.
+
+The company name carries the other half. *Artha* is Sanskrit for meaning and purpose, and also for prosperity: the aim a person works toward. Arth is the goal, and Arth Sarathi is the guide that keeps you headed there.
 
 ## Licence and contributing
 

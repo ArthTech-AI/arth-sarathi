@@ -12,12 +12,12 @@ Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later
 claude plugin list
 ```
 
-Under `prime@arth-sarathi`, the `Version:` line is your version. Note it down in case you want to go back.
+Under `prime@sarathi`, the `Version:` line is your version. Note it down in case you want to go back.
 
 ## Step 2: Update the plugin
 
 ```bash
-claude plugin marketplace update arth-sarathi && claude plugin update prime@arth-sarathi
+claude plugin marketplace update sarathi && claude plugin update prime@sarathi
 ```
 
 The first half fetches the newest catalogue, the second installs the newest version. Claude Code applies the update at its next start, so quit any open Claude Code session and start it again.
@@ -51,11 +51,11 @@ Your sessions stay in the data volume. Never run `down -v`: the `-v` flag delete
 
 The marketplace serves only its newest version, so going back means installing from a copy of the older release:
 
-1. Download the older release of the repository from its releases page and unpack it, for example into `~/arth-sarathi-old`.
+1. Download the older release of the repository from its releases page and unpack it, for example into `~/sarathi-old`.
 2. Replace the marketplace with that copy, and reinstall:
 
 ```bash
-claude plugin uninstall prime@arth-sarathi && claude plugin marketplace remove arth-sarathi && claude plugin marketplace add ~/arth-sarathi-old && claude plugin install prime@arth-sarathi
+claude plugin uninstall prime@sarathi && claude plugin marketplace remove sarathi && claude plugin marketplace add ~/sarathi-old && claude plugin install prime@sarathi
 ```
 
 3. Start Claude Code again, and check `claude plugin list` shows the older version.

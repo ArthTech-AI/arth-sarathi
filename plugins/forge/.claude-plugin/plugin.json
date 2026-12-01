@@ -1,7 +1,7 @@
 {
   "name": "forge",
   "description": "Full development workflow: plan, build, test, ship",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Arth AI"
   }

@@ -894,7 +894,7 @@ def render_index(project: Path) -> Path:
   <nav class="tabs">{tab_buttons}</nav>
   {''.join(panels)}
   <footer class="footer">
-    Index by <a href="https://github.com/ArthTech-AI/arth-sarathi">arth-sarathi</a> · render-html-index v{VERSION} · re-runs on every <code>.md</code> save
+    Index by <a href="https://github.com/ArthTech-AI/sarathi">sarathi</a> · render-html-index v{VERSION} · re-runs on every <code>.md</code> save
   </footer>
 </div>
 <script>{JS}</script>

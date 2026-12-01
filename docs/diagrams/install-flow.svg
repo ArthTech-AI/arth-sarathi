@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 581" width="360" height="581" role="img" aria-labelledby="install-flow-title install-flow-desc">
 <title id="install-flow-title">Install flow</title>
-<desc id="install-flow-desc">Step 1: inside Claude Code, /plugin marketplace add ArthTech-AI/arth-sarathi adds the marketplace from GitHub. Step 2: /plugin install prime@arth-sarathi installs the plugin. Step 3: quit and start Claude Code again in a git project; the session start hooks print a briefing and add a block to CLAUDE.md and .gitignore. Step 4: /arth-setup on this machine, no login. Tick intelligence to start the local dashboard in Docker on 127.0.0.1, or run /arth-setup local to accept the defaults. Then the skills such as /fix, /pr and /qa are ready.</desc>
+<desc id="install-flow-desc">Step 1: inside Claude Code, /plugin marketplace add ArthTech-AI/sarathi adds the marketplace from GitHub. Step 2: /plugin install prime@sarathi installs the plugin. Step 3: quit and start Claude Code again in a git project; the session start hooks print a briefing and add a block to CLAUDE.md and .gitignore. Step 4: /arth-setup on this machine, no login. Tick intelligence to start the local dashboard in Docker on 127.0.0.1, or run /arth-setup local to accept the defaults. Then the skills such as /fix, /pr and /qa are ready.</desc>
 <style>
 .ad-t{font:600 14.5px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1f2328}
 .ad-s{font:13px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#424a53}
@@ -26,14 +26,14 @@
 <rect x="12" y="16" width="336" height="89" rx="8" class="ad-acc"/>
 <text x="24" y="38" class="ad-t" text-anchor="start">1. Add the marketplace (Claude Code)</text>
 <text x="24" y="56" class="ad-c" text-anchor="start">/plugin marketplace add</text>
-<text x="24" y="74" class="ad-c" text-anchor="start">  ArthTech-AI/arth-sarathi</text>
+<text x="24" y="74" class="ad-c" text-anchor="start">  ArthTech-AI/sarathi</text>
 <text x="24" y="92" class="ad-s" text-anchor="start">Downloads from GitHub (network)</text>
 <path d="M180 105 V124" class="ad-ar"/>
 <path d="M175 123 L180 131 L185 123 Z" class="ad-ah"/>
 <rect x="12" y="131" width="336" height="71" rx="8" class="ad-acc"/>
 <text x="24" y="153" class="ad-t" text-anchor="start">2. Install the plugin</text>
 <text x="24" y="171" class="ad-c" text-anchor="start">/plugin install</text>
-<text x="24" y="189" class="ad-c" text-anchor="start">  prime@arth-sarathi</text>
+<text x="24" y="189" class="ad-c" text-anchor="start">  prime@sarathi</text>
 <path d="M180 202 V221" class="ad-ar"/>
 <path d="M175 220 L180 228 L185 220 Z" class="ad-ah"/>
 <rect x="12" y="228" width="336" height="107" rx="8" class="ad-box"/>

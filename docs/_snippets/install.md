@@ -1,4 +1,4 @@
 ```text
-/plugin marketplace add ArthTech-AI/arth-sarathi
-/plugin install prime@arth-sarathi
+/plugin marketplace add ArthTech-AI/sarathi
+/plugin install prime@sarathi
 ```

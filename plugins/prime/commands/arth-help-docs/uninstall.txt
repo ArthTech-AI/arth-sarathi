@@ -105,14 +105,14 @@ Something went wrong? See [jq is not installed](troubleshooting.md#jq-is-not-ins
 In your terminal:
 
 ```bash
-claude plugin uninstall prime@arth-sarathi && claude plugin marketplace remove arth-sarathi
+claude plugin uninstall prime@sarathi && claude plugin marketplace remove sarathi
 ```
 
 You should see:
 
 ```text
 ✔ Successfully uninstalled plugin: prime (scope: user)
-✔ Successfully removed marketplace: arth-sarathi
+✔ Successfully removed marketplace: sarathi
 ```
 
 Check it:
@@ -121,10 +121,10 @@ Check it:
 claude plugin list
 ```
 
-`prime@arth-sarathi` is no longer listed. Claude Code may keep a cached copy in `~/.claude/plugins/cache/arth-sarathi`; it is not loaded, and you can delete it:
+`prime@sarathi` is no longer listed. Claude Code may keep a cached copy in `~/.claude/plugins/cache/sarathi`; it is not loaded, and you can delete it:
 
 ```bash
-rm -rf ~/.claude/plugins/cache/arth-sarathi
+rm -rf ~/.claude/plugins/cache/sarathi
 ```
 
 Something went wrong? See [the plugin is still listed](troubleshooting.md#the-plugin-is-still-listed).
@@ -187,14 +187,14 @@ Run each check; the expected result follows it.
 
 | Check | Command | Expected |
 |---|---|---|
-| The plugin is gone | `claude plugin list` | `prime@arth-sarathi` is not listed |
+| The plugin is gone | `claude plugin list` | `prime@sarathi` is not listed |
 | No dashboard containers | `docker ps -a --filter name=arthai` | Only the header row |
 | The data volume, if you deleted your data | `docker volume inspect arthai_arthai_data` | `Error: no such volume` |
 | No OTEL keys left | `jq .env ~/.claude/settings.json` | No `OTEL_` keys you did not add yourself |
 | The home settings backup (step 3) | `ls ~/.claude/settings.json.bak` | Listed only if step 3 made it. Once `~/.claude/settings.json` looks right, delete it: `rm -f ~/.claude/settings.json.bak` |
 | The project settings backup (step 2, by hand), in the project folder | `ls .claude/settings.local.json.bak` | Listed only if you made it. Once `.claude/settings.local.json` looks right, delete it: `rm -f .claude/settings.local.json.bak` |
 | The home folder | `ls -d ~/.arthai` | `No such file or directory`, after `rm -rf ~/.arthai` |
-| The plugin cache | `ls ~/.claude/plugins/cache/arth-sarathi` | `No such file or directory` |
+| The plugin cache | `ls ~/.claude/plugins/cache/sarathi` | `No such file or directory` |
 
 If you followed [install and first fix](install-and-first-fix.md), also remove the sample project and its local origin. Run this in the folder where you created them:
 
@@ -206,5 +206,5 @@ A new Claude Code session now starts with no Arth briefing at the top.
 
 Claude Code keeps two small records of its own after an uninstall. They are not Arth files, and removing them is optional:
 
-- `declinedPlugins` in `~/.claude.json` lists `prime@arth-sarathi`. Claude Code uses it to remember that you removed the plugin, so it does not offer it again. To clear it, quit Claude Code and run `cp ~/.claude.json ~/.claude.json.bak && jq 'if .declinedPlugins then .declinedPlugins -= ["prime@arth-sarathi"] else . end' ~/.claude.json.bak > ~/.claude.json`. The install command on [install and first fix](install-and-first-fix.md#step-2-install-the-plugin) works either way.
+- `declinedPlugins` in `~/.claude.json` lists `prime@sarathi`. Claude Code uses it to remember that you removed the plugin, so it does not offer it again. To clear it, quit Claude Code and run `cp ~/.claude.json ~/.claude.json.bak && jq 'if .declinedPlugins then .declinedPlugins -= ["prime@sarathi"] else . end' ~/.claude.json.bak > ~/.claude.json`. The install command on [install and first fix](install-and-first-fix.md#step-2-install-the-plugin) works either way.
 - Empty `enabledPlugins` and `extraKnownMarketplaces` entries in `~/.claude/settings.json`. They do nothing; leave them.

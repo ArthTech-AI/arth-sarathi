@@ -27,7 +27,7 @@ Two steps, thirty seconds:
 
 ```bash
 # 1. Clone + license
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 ~/.claude-agents/install.sh --key ARTH-XXXX-XXXX-XXXX-XXXX
 
 # 2. Install into your project
@@ -49,7 +49,7 @@ Using this project from Codex as well? Install the Codex adapter separately; cal
 
 | Method | Best for | Steps | License activation |
 |--------|----------|-------|-------------------|
-| **Plugin Marketplace** (recommended) | Most users | 1. `npx arthai-activate ARTH-XXXX-...` (terminal)<br>2. `/plugin marketplace add ArthTech-AI/arth-sarathi` (Claude Code)<br>3. `/plugin install prime@arthai` (Claude Code) | `npx arthai-activate` writes key to `~/.arthai/license` — one-time, machine-wide |
+| **Plugin Marketplace** (recommended) | Most users | 1. `npx arthai-activate ARTH-XXXX-...` (terminal)<br>2. `/plugin marketplace add ArthTech-AI/sarathi` (Claude Code)<br>3. `/plugin install prime@arthai` (Claude Code) | `npx arthai-activate` writes key to `~/.arthai/license` — one-time, machine-wide |
 | **Clone** (advanced) | Contributors, full control | `git clone ... ~/.claude-agents` then `install.sh --key ARTH-XXXX-... /path/to/project` | Built into `install.sh --key` |
 
 Both methods produce the same result — agents, skills, and hooks in your project's `.claude/` directory.
@@ -139,7 +139,7 @@ Browse bundles without a key: `/plugins list` and `/plugins info forge`.
 npx arthai-activate ARTH-XXXX-XXXX-XXXX-XXXX
 
 # 2. In Claude Code:
-/plugin marketplace add ArthTech-AI/arth-sarathi
+/plugin marketplace add ArthTech-AI/sarathi
 /plugin install prime@arthai
 
 # 3. Enable auto-updates (recommended): /plugin -> Marketplaces tab ->
@@ -154,7 +154,7 @@ npx arthai-activate ARTH-XXXX-XXXX-XXXX-XXXX
 #### Step 1: Clone the repo
 
 ```bash
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 ```
 
 This installs to `~/.claude-agents/` in your home directory. Shared across all projects.
@@ -1285,7 +1285,7 @@ Send them these instructions privately (Slack DM, email, etc.):
 
 ```
 # 1. Clone the toolkit (first time only)
-git clone https://github.com/ArthTech-AI/arth-sarathi.git ~/.claude-agents
+git clone https://github.com/ArthTech-AI/sarathi.git ~/.claude-agents
 
 # 2. Store your license key
 ~/.claude-agents/install.sh --key ARTH-XXXX-XXXX-XXXX-XXXX
@@ -1302,7 +1302,7 @@ They only need to update their remote and re-key:
 
 ```bash
 cd ~/.claude-agents
-git remote set-url origin https://github.com/ArthTech-AI/arth-sarathi.git
+git remote set-url origin https://github.com/ArthTech-AI/sarathi.git
 git pull origin main
 ~/.claude-agents/install.sh --key ARTH-XXXX-XXXX-XXXX-XXXX
 ```

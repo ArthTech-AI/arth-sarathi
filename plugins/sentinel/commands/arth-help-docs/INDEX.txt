@@ -1,6 +1,6 @@
 Arth docs bundled for /arth-help. One page per file; the same text as the docs site.
 Docs site: https://getarth.ai/docs/
-Issues (questions the docs do not answer): https://github.com/ArthTech-AI/arth-sarathi/issues
+Issues (questions the docs do not answer): https://github.com/ArthTech-AI/sarathi/issues
 Teams: Using Arth with a team? See what Pro / Team adds and join the waitlist: https://getarth.ai/pro
 
 file | title | docs-site address | what it covers

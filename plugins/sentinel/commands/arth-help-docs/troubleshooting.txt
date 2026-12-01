@@ -24,7 +24,7 @@ If your problem is not here, ask `/arth-help <your question>` in Claude Code, or
 
 **Why:** the marketplace is a GitHub repository, so Claude Code needs to reach GitHub. A proxy or firewall can block it.
 
-**Do:** check that `git ls-remote https://github.com/ArthTech-AI/arth-sarathi` prints lines. If it does, run the install command again. If the marketplace was already added, the second half alone is enough: `claude plugin install prime@arth-sarathi`.
+**Do:** check that `git ls-remote https://github.com/ArthTech-AI/sarathi` prints lines. If it does, run the install command again. If the marketplace was already added, the second half alone is enough: `claude plugin install prime@sarathi`.
 
 ### The sample project steps fail
 
@@ -40,7 +40,7 @@ If your problem is not here, ask `/arth-help <your question>` in Claude Code, or
 
 **Why:** Claude Code loads plugins when it starts. A session that was already open when you installed does not have the hooks.
 
-**Do:** quit Claude Code and start it again. Check `claude plugin list` shows `prime@arth-sarathi` as enabled; if it shows disabled, run `claude plugin enable prime@arth-sarathi`.
+**Do:** quit Claude Code and start it again. Check `claude plugin list` shows `prime@sarathi` as enabled; if it shows disabled, run `claude plugin enable prime@sarathi`.
 
 ## Setup
 
@@ -98,11 +98,11 @@ If your problem is not here, ask `/arth-help <your question>` in Claude Code, or
 
 ### The plugin is still listed
 
-**You see:** `claude plugin list` still shows `prime@arth-sarathi`.
+**You see:** `claude plugin list` still shows `prime@sarathi`.
 
 **Why:** the plugin was also installed with another scope, for example for one project.
 
-**Do:** run `claude plugin uninstall prime@arth-sarathi --scope project` in that project, then check again.
+**Do:** run `claude plugin uninstall prime@sarathi --scope project` in that project, then check again.
 
 ## Upgrade
 
@@ -112,4 +112,4 @@ If your problem is not here, ask `/arth-help <your question>` in Claude Code, or
 
 **Why:** the marketplace catalogue on your machine is older than the release.
 
-**Do:** run `claude plugin marketplace update arth-sarathi` first, then the update again.
+**Do:** run `claude plugin marketplace update sarathi` first, then the update again.

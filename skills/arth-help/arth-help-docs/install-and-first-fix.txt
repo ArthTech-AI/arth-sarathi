@@ -45,8 +45,8 @@ Start Claude Code anywhere (`claude`) and type these two commands, one at a time
 
 <!-- install:start -->
 ```text
-/plugin marketplace add ArthTech-AI/arth-sarathi
-/plugin install prime@arth-sarathi
+/plugin marketplace add ArthTech-AI/sarathi
+/plugin install prime@sarathi
 ```
 <!-- install:end -->
 
@@ -55,14 +55,14 @@ The first adds the Arth Sarathi marketplace to Claude Code. The second installs 
 From a terminal, this one command does the same and needs no Claude Code session:
 
 ```bash
-claude plugin marketplace add ArthTech-AI/arth-sarathi && claude plugin install prime@arth-sarathi
+claude plugin marketplace add ArthTech-AI/sarathi && claude plugin install prime@sarathi
 ```
 
 It prints two lines, ending in:
 
 ```text
-✔ Successfully added marketplace: arth-sarathi (declared in user settings)
-✔ Successfully installed plugin: prime@arth-sarathi (scope: user)
+✔ Successfully added marketplace: sarathi (declared in user settings)
+✔ Successfully installed plugin: prime@sarathi (scope: user)
 ```
 
 Check the install from your terminal:
@@ -71,7 +71,7 @@ Check the install from your terminal:
 claude plugin list
 ```
 
-The list shows `prime@arth-sarathi` with `Status: ✔ enabled`.
+The list shows `prime@sarathi` with `Status: ✔ enabled`.
 
 Something went wrong? See [the install command fails](troubleshooting.md#the-install-command-fails).
 

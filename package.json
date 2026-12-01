@@ -1,6 +1,6 @@
 {
   "name": "@arthai/agents",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "AI-powered development toolkit for Claude Code — agents, skills, and hooks",
   "bin": {
     "arthai": "bin/cli.js"
@@ -35,7 +35,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ArthTech-AI/arth-sarathi"
+    "url": "https://github.com/ArthTech-AI/sarathi"
   },
   "private": true,
   "scripts": {
