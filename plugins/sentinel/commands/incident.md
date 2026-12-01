@@ -193,14 +193,13 @@ Compiled Memory Context (arth-memory Tier 0.5 — if configured, tried before th
 local Knowledge Graph; full contract: skills/_lib/arth-memory-tier05.md):
   Gate in bash first, one trivial command per line (a compound block trips the
   Bash guard):
-    bash skills/_lib/arth-memory.sh status
+    bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status
       → must print 'configured' — anything else skips straight to the
-        Knowledge Graph rung below (marketplace-plugin path:
-        \${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh)
+        Knowledge Graph rung below
     grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env
       → must read ARTH_MEMORY_HEALTH=ok — anything else (or missing file)
         skips to the Knowledge Graph rung below
-    bash skills/_lib/arth-memory.sh scope-key
+    bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key
       → owner/repo, becomes the compile_context scope_key arg
   If both gates pass, call mcp__arth-memory__compile_context with:
     scope_key = the scope-key output above

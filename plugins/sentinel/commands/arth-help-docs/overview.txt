@@ -5,7 +5,7 @@ Arth Sarathi is a Claude Code plugin of workflow skills, such as `/fix`, `/pr` a
 The name is the Sanskrit word for the charioteer who guides. You type a goal, and a team of specialist agents does the steps a careful engineer would do: find the root cause, change the code, test it and explain what changed.
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 
@@ -14,7 +14,7 @@ Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later
 - **What runs:** 58 shell hooks registered with Claude Code, listed one by one in [what runs on your machine](docs/what-runs-on-your-machine.md#hooks).
 - **What leaves your machine:** nothing of ours by default; the hooks only use tools you already set up, such as `gh`. See [hosts](docs/what-runs-on-your-machine.md#hosts).
 - **Ports:** anything Arth starts listens on 127.0.0.1 only. See [ports](docs/what-runs-on-your-machine.md#ports-and-processes).
-- **What it writes:** a block in your project's `CLAUDE.md`, a block in `.gitignore`, and state files in `.claude/`. See [files](docs/what-runs-on-your-machine.md#files-it-writes).
+- **What it writes:** a block in your project's `CLAUDE.md` (only when git does not track it), ignore lines in `.git/info/exclude`, and state files in `.claude/`. See [files](docs/what-runs-on-your-machine.md#files-it-writes).
 - **Leaving:** the [uninstall](docs/uninstall.md) page removes every part, one step at a time, and keeps your data unless you ask.
 
 <!-- disclosure:start -->
@@ -55,7 +55,7 @@ You need [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) 2.1
 
 5. Use the work skills. Each one reads what `/calibrate` wrote:
 
-- A feature: `/planning csv-export -- let users download their orders as CSV`, then `/implement csv-export`.
+- A feature: `/planning csv-export -- let users download their orders as CSV`, then `/implementation-plan csv-export`, then `/implement csv-export`. `/implement` needs the plan `/implementation-plan` writes.
 - A bug: `/fix "the login page returns 500 when the email has a plus sign"`.
 - Before you merge: `/qa` to run the checks, then `/pr` to open the pull request.
 

@@ -1,7 +1,7 @@
 {
   "name": "spark",
   "description": "Project setup and onboarding: calibrate, scan, bootstrap",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "author": {
     "name": "Arth AI"
   }

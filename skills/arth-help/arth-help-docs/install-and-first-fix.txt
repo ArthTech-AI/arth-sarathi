@@ -1,7 +1,7 @@
 # Install and first fix
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 **What you'll get:** Arth Sarathi installed in Claude Code, a small sample project with a real bug, and that bug fixed by `/fix`, with its tests passing. At the end there is a link to see what the fix cost.
@@ -125,12 +125,12 @@ If Claude Code asks whether you trust the files in this folder, answer yes.
 On the first start in a project, Arth Sarathi:
 
 - prints a short briefing at the top of the session, for example `📋 arth-demo — main`;
-- creates `CLAUDE.md`, or adds a marked block to an existing one, so Claude knows the skills exist;
-- adds a marked block to `.gitignore` and writes a few small state files in `.claude/`.
+- creates `CLAUDE.md`, or adds a marked block to an existing one that git does not track, so Claude knows the skills exist;
+- adds a marked block of ignore lines to `.git/info/exclude`, which is local to your clone and never committed (outside a git repository it uses `.gitignore`), and writes a few small state files in `.claude/`.
 
 [What runs on your machine](what-runs-on-your-machine.md#files-it-writes) lists each file.
 
-In this sample project `CLAUDE.md` and `.gitignore` are new, untracked files, so there is nothing to commit before `/fix`: it only refuses to start when files git already tracks have changes. In your own project, where those files may be tracked, commit the change first (see [use it in your own project](#use-it-in-your-own-project)).
+It never changes a file git tracks, so it leaves nothing to commit before `/fix`, which only refuses to start when files git already tracks have changes. In your own project, if `CLAUDE.md` is tracked, it is left as it is (see [use it in your own project](#use-it-in-your-own-project)).
 
 Something went wrong? See [no briefing at the start of the session](troubleshooting.md#no-briefing-at-the-start-of-the-session).
 
@@ -203,7 +203,7 @@ Arth Intelligence is a local dashboard that lists your Claude Code sessions with
 
 - Start Claude Code in your project and run `/arth-setup`, as in step 5.
 - Run `/calibrate` next, if you did not accept it at the end of `/arth-setup`. It reads your code once, shows what it found, and asks before it installs anything. Pick **Install all** or **Pick items**: with **Skip** it writes only `.claude/project-profile.md` and no knowledge base. See [memory and routing](memory-and-routing.md).
-- Then use the work skills. For a feature, plan it and then build it: `/planning csv-export -- let users download their orders as CSV`, then `/implement csv-export`. For a bug: `/fix "the login page returns 500 when the email has a plus sign"`. Before you merge: `/qa` to run the checks, then `/pr` to open the pull request. Type `/` to see every skill.
-- Commit the `CLAUDE.md` and `.gitignore` changes from the first start before you run `/fix`: it refuses to start while tracked files have uncommitted changes.
+- Then use the work skills. For a feature, write the requirements, plan the build, then build it: `/planning csv-export -- let users download their orders as CSV`, then `/implementation-plan csv-export`, then `/implement csv-export`. `/implement` needs the plan that `/implementation-plan` writes to `.claude/plans/csv-export.md`. For a bug: `/fix "the login page returns 500 when the email has a plus sign"`. Before you merge: `/qa` to run the checks, then `/pr` to open the pull request. Type `/` to see every skill.
+- If git already tracks your `CLAUDE.md`, the first start leaves it unchanged and prints a one-line note. To add the toolkit section, copy the block it names into `CLAUDE.md` and commit it, because `/fix` refuses to start while tracked files have uncommitted changes.
 - Ask questions about Arth itself with `/arth-help <question>`. It answers from these pages.
 - To remove everything later, see [uninstall](uninstall.md).

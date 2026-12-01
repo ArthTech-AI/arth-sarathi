@@ -61,6 +61,14 @@ except Exception:
 fi
 USER_MSG="${_stdin_prompt:-${CLAUDE_USER_PROMPT:-}}"
 export CLAUDE_USER_PROMPT="$USER_MSG"
+# A background-task completion notice (Claude Code delivers it through
+# UserPromptSubmit as "<task-notification>…", sometimes behind a
+# "[SYSTEM NOTIFICATION - NOT USER INPUT]" reminder) is not user input: a
+# sub-agent's result text must never be routed ("CRITICAL INCIDENT", /fix …).
+case "${USER_MSG#"${USER_MSG%%[![:space:]]*}"}" in
+    '<task-notification>'*) exit 0 ;;
+    *'[SYSTEM NOTIFICATION - NOT USER INPUT]'*'<task-notification>'*) exit 0 ;;
+esac
 WORKFLOW_STATE="$PROJECT_DIR/.claude/.workflow-state.json"
 if [ -f "$WORKFLOW_STATE" ]; then
     _ap_mode=$(python3 -c "import json; print(json.load(open('$WORKFLOW_STATE')).get('mode',''))" 2>/dev/null || echo "")
@@ -471,7 +479,8 @@ regex_route() {
     # ===================================================================
 
     # Create PR → /pr (with precheck gate for toolkit projects — in route_text)
-    if echo "$USER_MSG" | grep -qiE 'create.*(a |the )?pr|make.*(a |the )?pr|open.*(a |the )?pr|submit.*(a |the )?pr|push.*(and|&).*(pr|pull)|ship.*(this|it|the code|changes)|ready.?to.?(ship|merge|pr)|let.?s.?(ship|pr|merge|push)|merge.*(this|it|the|my)'; then
+    # "pr" must be a whole word: "create .claude/knowledge/probe.txt" is not a PR.
+    if echo "$USER_MSG" | grep -qiE '(create|make|open|submit).*(a |the )?prs?([^a-z0-9]|$)|push.*(and|&).*(prs?([^a-z0-9]|$)|pull)|ship.*(this|it|the code|changes)|ready.?to.?(ship|merge|pr)|let.?s.?(ship|pr|merge|push)|merge.*(this|it|the|my)'; then
         REGEX_ROUTE="pr-creation"; return 0
     fi
 

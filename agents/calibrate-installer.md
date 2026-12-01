@@ -326,7 +326,10 @@ If the scan found information that should be in CLAUDE.md but isn't:
 - Add discovered commands or workflows
 - **NEVER overwrite sections the user has already filled in**
 
-Check for the managed block and update it if the toolkit version changed.
+Do not add, copy or rewrite the toolkit managed block
+(`<!-- >>> claude-agents toolkit (DO NOT EDIT THIS BLOCK) >>> -->`). /calibrate's
+Phase 0 adds it when missing and the SessionStart setup hook updates it on a
+version change; a second writer here would duplicate it.
 
 ### 4.6: Configure Recommended Workflows
 

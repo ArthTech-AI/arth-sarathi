@@ -6,6 +6,9 @@
 #   arth-setup-state.sh edition        -> "open" | "pro"
 #   arth-setup-state.sh intelligence   -> "<status> endpoint=<url|none> reason=<text>"
 #   arth-setup-state.sh router         -> "<status> endpoint=<url|none> reason=<text>"   (pro only)
+#   arth-setup-state.sh dashboard      -> "http://127.0.0.1:<port>" or nothing: the host
+#                                         port the container publishing the configured
+#                                         engine port maps to the dashboard (:3000)
 #
 # Edition: the open build does not ship skills/memory-setup or
 # skills/router-setup (pro.manifest drops both), so "open" means BOTH are
@@ -86,11 +89,19 @@ ours_on_port() {
     done | grep -q yes
 }
 
-intelligence() {
-    local ep src host port
+# configured_ep -> "<endpoint>\t<source file>" for the configured OTEL endpoint, or nothing.
+configured_ep() {
+    local ep src
     ep="$(json_env_key "$SETTINGS" OTEL_EXPORTER_OTLP_ENDPOINT)"; src="$SETTINGS"
     if [ -z "$ep" ]; then ep="$(json_env_key "$REPO_ROOT/.claude/settings.local.json" OTEL_EXPORTER_OTLP_ENDPOINT)"; src="$REPO_ROOT/.claude/settings.local.json"; fi
     if [ -z "$ep" ]; then ep="$(env_file_key "$REPO_ROOT/.claude/.arth-otel.env" OTEL_EXPORTER_OTLP_ENDPOINT)"; src="$REPO_ROOT/.claude/.arth-otel.env"; fi
+    [ -n "$ep" ] && printf '%s\t%s\n' "$ep" "$src"
+    return 0
+}
+
+intelligence() {
+    local ep src host port
+    IFS=$'\t' read -r ep src <<<"$(configured_ep)"
     if [ -z "$ep" ]; then
         echo "unconfigured endpoint=none reason=no OTEL endpoint in this HOME's settings"
         return
@@ -117,6 +128,22 @@ intelligence() {
     esac
 }
 
+# The dashboard is published by the same container as the engine (compose
+# service `intelligence`: engine :4319, dashboard :3000). Read the host port
+# Docker actually maps to container :3000 on the container that publishes the
+# configured engine port, so a stack moved off the defaults (e.g. engine 4329,
+# dashboard 3110) prints its real URL. Prints nothing when it cannot tell.
+dashboard() {
+    local ep src host port ports
+    IFS=$'\t' read -r ep src <<<"$(configured_ep)"
+    [ -n "$ep" ] || return 0
+    read -r host port <<<"$(url_host_port "${ep%/}")"
+    case "$host" in 127.0.0.1|localhost|::1) ;; *) return 0 ;; esac
+    command -v docker >/dev/null 2>&1 || return 0
+    ports="$(docker ps --filter "publish=$port" --format '{{.Ports}}' 2>/dev/null)" || return 0
+    printf '%s\n' "$ports" | tr ',' '\n' | sed -nE 's#^ *(127\.0\.0\.1|0\.0\.0\.0|\[?::1?\]?):([0-9]+)->3000/tcp *$#http://127.0.0.1:\2#p' | head -1
+}
+
 router() {
     local ep
     ep="$(json_env_key "$SETTINGS" ARTH_ROUTER_URL)"
@@ -136,6 +163,7 @@ case "${1:-}" in
     edition)      edition ;;
     intelligence) intelligence ;;
     router)       router ;;
-    *) echo "usage: arth-setup-state.sh edition|intelligence|router" >&2; exit 2 ;;
+    dashboard)    dashboard ;;
+    *) echo "usage: arth-setup-state.sh edition|intelligence|router|dashboard" >&2; exit 2 ;;
 esac
 exit 0

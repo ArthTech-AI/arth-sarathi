@@ -1,7 +1,7 @@
 # Memory and routing
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 **What this page covers:** what `/calibrate` writes about your project, how the knowledge graph is built and read, how prompts and models are routed, and how to view, edit or reset each part. **Time:** about 5 minutes to read.
@@ -14,7 +14,7 @@ A shared memory server and a hosted routing service for teams are part of the se
 
 1. `/arth-setup` once per machine. Its last step offers `/calibrate`.
 2. `/calibrate` once per project, before the work skills.
-3. The work skills. For a feature: `/planning csv-export -- let users download their orders as CSV`, then `/implement csv-export`. For a bug: `/fix "the login page returns 500 when the email has a plus sign"`. Before you merge: `/qa`, then `/pr`.
+3. The work skills. For a feature: `/planning csv-export -- let users download their orders as CSV`, then `/implementation-plan csv-export`, then `/implement csv-export` (it needs the plan `/implementation-plan` writes). For a bug: `/fix "the login page returns 500 when the email has a plus sign"`. Before you merge: `/qa`, then `/pr`.
 
 If `.claude/project-profile.md` does not exist yet, `/planning`, `/implement` and `/fix` print one line, `Tip: run /calibrate first so this skill knows your project's conventions.`, and carry on.
 

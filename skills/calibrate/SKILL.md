@@ -102,12 +102,22 @@ from seeing the ladder:
 (Picked first; remaining modes in cost-ascending order. `u` = tier-weighted units — Haiku=1, Sonnet=7 — same scale as the Cost section.)
 
 **Managed block check (belt-and-suspenders):**
-Check if CLAUDE.md has the toolkit managed block. If missing, inject it:
+Run this block exactly as written. It is the only writer of the managed block
+in /calibrate, and it is idempotent: it appends the block only when the start
+marker is absent, and never touches a CLAUDE.md that git tracks (same rule as
+the SessionStart setup hook). Do not add, copy or rewrite the block any other
+way: when it prints `BLOCK_PRESENT`, CLAUDE.md already has it.
 ```bash
+CMD="${CLAUDE_PROJECT_DIR:-$PWD}/CLAUDE.md"
 MANAGED_START="<!-- >>> claude-agents toolkit (DO NOT EDIT THIS BLOCK) >>> -->"
-grep -qF "$MANAGED_START" "$CLAUDE_PROJECT_DIR/CLAUDE.md" 2>/dev/null || echo "MISSING_BLOCK"
+MANAGED_END="<!-- <<< claude-agents toolkit <<< -->"
+TPL="$(r="${CLAUDE_PLUGIN_ROOT}"; echo "${r:-$HOME/.claude-agents}")/templates/CLAUDE.md.managed-block"
+if [ ! -f "$CMD" ]; then echo "NO_CLAUDE_MD"
+elif grep -qF "$MANAGED_START" "$CMD"; then echo "BLOCK_PRESENT"
+elif git -C "$(dirname "$CMD")" ls-files --error-unmatch -- CLAUDE.md >/dev/null 2>&1; then echo "BLOCK_SKIPPED_TRACKED"
+elif [ ! -f "$TPL" ]; then echo "BLOCK_TEMPLATE_MISSING"
+else { printf '\n%s\n' "$MANAGED_START"; cat "$TPL"; printf '%s\n' "$MANAGED_END"; } >> "$CMD" && echo "BLOCK_ADDED"; fi
 ```
-If missing, read the managed-block template — `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.md.managed-block` on a marketplace install, else `~/.claude-agents/templates/CLAUDE.md.managed-block` — and inject at end of CLAUDE.md.
 
 Run `/scan` first if CLAUDE.md has `<!-- TODO -->` placeholders or doesn't exist.
 
@@ -128,7 +138,7 @@ straight into the store.
 LIB="$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh"
 ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
 SCOPE="$(cd "$ROOT" && git remote get-url origin 2>/dev/null \
-  | sed -E 's#.*[:/]([^/]+/[^/]+?)(\.git)?$#\1#' | tr '[:upper:]' '[:lower:]')"
+  | sed -E 's#\.git$##; s#.*[:/]([^/]+/[^/]+)$#\1#' | tr '[:upper:]' '[:lower:]')"
 SCOPE="${SCOPE:-$(basename "$ROOT" | tr '[:upper:]' '[:lower:]')}"
 
 # Establish store dir + gitignored .claude symlinks BEFORE any sub-agent writes.

@@ -1,7 +1,7 @@
 # Uninstall Arth Sarathi
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 **What you'll get:** Arth Sarathi and anything its setup started removed from your machine, with your data kept unless you choose to delete it. **Time:** about 5 minutes.
@@ -134,7 +134,7 @@ Something went wrong? See [the plugin is still listed](troubleshooting.md#the-pl
 The plugin's first start wrote into each project you opened. These files stay after an uninstall, because they are yours to keep or remove. Do this in each project folder (`cd` into it first):
 
 - In `CLAUDE.md`, delete the lines from `<!-- >>> claude-agents toolkit (DO NOT EDIT THIS BLOCK) >>> -->` to `<!-- <<< claude-agents toolkit <<< -->`. If the plugin created `CLAUDE.md` and you never edited it, you can delete the file.
-- In `.gitignore`, delete the lines from `# >>> claude-agents managed (DO NOT EDIT THIS BLOCK) >>>` to `# <<< claude-agents managed <<<`.
+- In `.git/info/exclude` (or `.gitignore`, for a folder that is not a git repository), delete the lines from `# >>> claude-agents managed (DO NOT EDIT THIS BLOCK) >>>` to `# <<< claude-agents managed <<<`.
 - Delete the state files:
 
 ```bash

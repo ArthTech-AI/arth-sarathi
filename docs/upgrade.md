@@ -1,7 +1,7 @@
 # Upgrade Arth Sarathi
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 **What you'll get:** the newest version of the plugin and, if you run it, of the dashboard, with your settings and data kept. **Time:** about 2 minutes.

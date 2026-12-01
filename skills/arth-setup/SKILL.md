@@ -375,9 +375,12 @@ fallback note instead of a dead link):
 
 ```bash
 echo "Open these:"
-# The dashboard (:3100) is published by the same compose file as the engine, so
-# it is printed only when Step 1 identified the engine as this HOME's stack.
-[ "$i" != "${i#✓}" ] && echo "  intelligence dashboard  http://127.0.0.1:3100        (engine health: $INTEL_EP/api/health)"
+# The dashboard is published by the same container as the engine, so it is
+# printed only when Step 1 identified the engine as this HOME's stack, at the
+# host port Docker maps for it (never a hard-coded :3100 — a stack moved off the
+# defaults, e.g. engine 4329 / dashboard 3110, prints its real URL).
+INTEL_DASH=$([ -n "$STATE_SH" ] && bash "$STATE_SH" dashboard)
+[ "$i" != "${i#✓}" ] && echo "  intelligence dashboard  ${INTEL_DASH:-(port not detected; see docker ps)}        (engine health: $INTEL_EP/api/health)"
 if [ "$EDITION" = pro ]; then
   [ "$r" != "${r#✓}" ] && echo "  router                  $ROUTER_EP/health  (pools: $ROUTER_EP/policy/pools)"
   m_url=$(grep -E '^ARTH_MEMORY_API_URL=' "$REPO_ROOT/.claude/.arth-memory.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')
@@ -426,17 +429,22 @@ it is a deterministic file check plus one human checkpoint, never a gate.
 ```bash
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 if [ -f "$REPO_ROOT/.claude/project-profile.md" ]; then
-  CALIBRATED=yes
+  echo "Project already calibrated (.claude/project-profile.md). Run /calibrate rescan after big changes."
+elif [ "${CLAUDE_AUTOPILOT:-}" = "1" ] || [ "${CI:-}" = "true" ]; then
+  echo "Next: run /calibrate"
 else
-  CALIBRATED=no
+  echo "CALIBRATE_ASK"
 fi
 ```
 
-- `CALIBRATED=yes` → do not ask. Print
-  `Project already calibrated (.claude/project-profile.md). Run /calibrate rescan after big changes.`
-- `CALIBRATED=no` and non-interactive (`CLAUDE_AUTOPILOT=1` or `CI=true`)
-  → do not ask. Print `Next: run /calibrate`.
-- `CALIBRATED=no` otherwise → ask with AskUserQuestion (**CONTRACT** — ask
+The block decides; do not re-derive it. Print the line it prints, verbatim,
+and end the setup there — unless it printed `CALIBRATE_ASK`:
+
+- `Project already calibrated …` or `Next: run /calibrate` → that line is the
+  last thing setup prints. Do not ask, do not offer to run /calibrate, in chat
+  or otherwise (`Next: run /calibrate` is the non-interactive path:
+  `CLAUDE_AUTOPILOT=1` or `CI=true`).
+- `CALIBRATE_ASK` (not calibrated, interactive) → ask with AskUserQuestion (**CONTRACT** — ask
   it even in Auto Mode; it is a human checkpoint, not a stack-shaping
   question, so it does not count against the two-question ceiling):
 

@@ -1,10 +1,10 @@
 # What runs on your machine
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
-**Summary: 58 hook entries, no host contacted by default except through tools you already use, 2 opt-outs, every port on 127.0.0.1. Tested on Arth Sarathi 1.0.1.**
+**Summary: 58 hook entries, no host contacted by default except through tools you already use, 2 opt-outs, every port on 127.0.0.1. Tested on Arth Sarathi 1.0.2.**
 
 **What you'll get:** the full list of what Arth Sarathi runs, which ports it opens, which files it writes and which hosts it can contact, so that you can decide whether to install it. **Time:** 10 minutes to read; nothing to run.
 
@@ -160,8 +160,8 @@ In your project, on the first session start (`project-setup.sh`):
 
 | File | What changes |
 |---|---|
-| `CLAUDE.md` | Created from a template if it does not exist. A block between `<!-- >>> claude-agents toolkit (DO NOT EDIT THIS BLOCK) >>> -->` and `<!-- <<< claude-agents toolkit <<< -->` is added, and replaced when the version changes. Text outside the block is never changed |
-| `.gitignore` | A block between `# >>> claude-agents managed (DO NOT EDIT THIS BLOCK) >>>` and `# <<< claude-agents managed <<<` is added once. It ignores `.claude/.toolkit-last-seen-sha`, `.claude/.toolkit-setup-done` and `.claude/.claude-agents.conf` |
+| `CLAUDE.md` | Created from a template if it does not exist. A block between `<!-- >>> claude-agents toolkit (DO NOT EDIT THIS BLOCK) >>> -->` and `<!-- <<< claude-agents toolkit <<< -->` is added, and replaced when the version changes. Text outside the block is never changed. A `CLAUDE.md` that git tracks is not changed at all |
+| `.git/info/exclude` | A block between `# >>> claude-agents managed (DO NOT EDIT THIS BLOCK) >>>` and `# <<< claude-agents managed <<<` is added once. This file is local to your clone and never committed. Outside a git repository the block goes to `.gitignore` instead. It ignores `.claude/.toolkit-last-seen-sha`, `.claude/.toolkit-setup-done` and `.claude/.claude-agents.conf` |
 | `.claude/.toolkit-setup-done` | Holds the version number, so the setup runs once per version |
 
 Also in `.claude/`, written by other hooks and skills as they run: small cache files such as `.project-state-cache.json` and `.cc-version.cache`, the project knowledge under `.claude/knowledge/` (written by `/calibrate`, with the knowledge graph in `.claude/knowledge/graph/graph.jsonl`, updated at the end of each session), and `.claude/.fix-behavior-contract.md` during a `/fix`.

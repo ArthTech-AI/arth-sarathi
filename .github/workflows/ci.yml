@@ -14,15 +14,41 @@ permissions:
   issues: read
 
 jobs:
-  mechanical-tests:
-    name: Mechanical Test Suite
+  # The mechanical suites run as parallel shards. tests/lib/mechanical_shards.py
+  # derives each shard's suite list from tests/suites/mechanical/*.sh (balanced
+  # by measured duration), so a new suite is assigned automatically. Every shard
+  # runs scenarios A, B and C plus the destructive suite per scenario, exactly as
+  # the single job did. To change the shard count, edit the matrix list only:
+  # the script reads the total from strategy.job-total.
+  mechanical-shard:
+    name: Mechanical shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
       issues: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
+
+      # In the single job, suite 25 ran `git fetch origin main` in this checkout
+      # and every later suite used origin/main (73 fails, 70 skips without it).
+      # A shard may not contain 25, so every shard fetches it before any suite.
+      - name: Fetch origin/main for the suites that compare against it
+        run: git fetch origin main --quiet
+
+      - name: Check the shards cover every mechanical suite
+        run: python3 tests/lib/mechanical_shards.py --shards ${{ strategy.job-total }} --check
+
+      - name: Select this shard's suites
+        id: select
+        run: |
+          suites=$(python3 tests/lib/mechanical_shards.py --shards ${{ strategy.job-total }} --index ${{ matrix.shard }})
+          echo "suites=$suites" >> "$GITHUB_OUTPUT"
+          echo "Shard ${{ matrix.shard }}/${{ strategy.job-total }}: $suites"
 
       - name: Symlink checkout to ~/.claude-agents
         run: ln -sf "$GITHUB_WORKSPACE" "$HOME/.claude-agents"
@@ -45,21 +71,90 @@ jobs:
           # suite 88 builds its base image from Docker Hub here: ECR Public rate-limits ("Data limit
           # exceeded") and the digests are identical on both registries
           ARTH_EVAL_REGISTRY: docker.io/library
+          SHARD_SUITES: ${{ steps.select.outputs.suites }}
         run: |
           chmod +x tests/run.sh install.sh hooks/*.sh
-          tests/run.sh --mechanical --allow-main 2>&1 | tee test-output.txt
+          tests/run.sh --mechanical --allow-main --suite "$SHARD_SUITES" 2>&1 | tee test-output.txt
           # Preserve exit code from test runner
-          exit ${PIPESTATUS[0]}
+          exit "${PIPESTATUS[0]}"
+
+      - name: Fail if any suite ran without origin/main
+        run: |
+          if grep -n 'origin/main not available' test-output.txt; then
+            echo "::error::A suite skipped its origin/main checks; the single job never did"
+            exit 1
+          fi
+
+      - name: Record the suites this shard ran
+        if: always()
+        run: |
+          grep -o '▶ [^ ]* (scenario [abc])' test-output.txt 2>/dev/null \
+            | sed -E 's/^▶ ([^ ]*) \(scenario ([abc])\)$/\1 \2/' | sort -u > ran-suites.txt || true
+          echo "$(wc -l < ran-suites.txt) suite/scenario pairs ran in shard ${{ matrix.shard }}"
+
+      - name: Upload the ran-suites list
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mechanical-ran-shard-${{ matrix.shard }}
+          path: ran-suites.txt
+          retention-days: 7
 
       - name: Upload test output on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-output
+          name: test-output-shard-${{ matrix.shard }}
           path: |
             test-output.txt
             tests/reports/
           retention-days: 7
+
+  # Required by branch protection under this exact name. Green only when every
+  # shard succeeded (a failed, skipped or cancelled shard fails it) and the
+  # shards together ran every mechanical suite in every scenario.
+  mechanical-tests:
+    name: Mechanical Test Suite
+    needs: [mechanical-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the ran-suites lists
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: mechanical-ran-shard-*
+          path: ran-suites
+
+      - name: Check the union of the shards ran every suite in every scenario
+        run: |
+          set -euo pipefail
+          for f in tests/suites/mechanical/*.sh; do
+            for s in a b c; do echo "$(basename "$f" .sh) $s"; done
+          done | sort -u > expected.txt
+          cat ran-suites/*/ran-suites.txt 2>/dev/null | sort -u > ran.txt || true
+          missing=$(comm -23 expected.txt ran.txt)
+          if [ -n "$missing" ]; then
+            echo "::error::These suite/scenario pairs ran in no shard:"
+            echo "$missing"
+            exit 1
+          fi
+          echo "All $(wc -l < expected.txt) suite/scenario pairs ran across the shards."
+
+      - name: Require every shard to succeed
+        if: always()
+        env:
+          SHARDS_RESULT: ${{ needs.mechanical-shard.result }}
+        run: |
+          echo "mechanical-shard result: $SHARDS_RESULT"
+          if [ "$SHARDS_RESULT" != "success" ]; then
+            echo "::error::A mechanical shard did not succeed (result: $SHARDS_RESULT)"
+            exit 1
+          fi
 
   shellcheck:
     name: ShellCheck Lint

@@ -180,9 +180,9 @@ You are the Chief QA Agent. Execute the QA framework in the mode resolved above.
    Attempted ONLY when both bash gates below pass — each line is a single
    trivial command (a compound block trips the Bash guard):
    ```bash
-   bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip to Tier 0.5 fallback below (marketplace-plugin path: "${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh")
+   bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip to Tier 0.5 fallback below
    grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip to Tier 0.5 fallback below
-   bash skills/_lib/arth-memory.sh scope-key                          # → owner/repo; becomes the compile_context scope_key arg
+   bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key                          # → owner/repo; becomes the compile_context scope_key arg
    ```
    If both gates pass, call `mcp__arth-memory__compile_context` with:
    - `scope_key` — the `scope-key` output above

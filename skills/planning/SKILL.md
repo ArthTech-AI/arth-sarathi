@@ -276,9 +276,9 @@ Attempted ONLY when both bash gates below pass — each line is a single
 trivial command (a compound block trips the Bash guard — keep each command
 trivial, same discipline as the org memory KB block further down):
 ```bash
-bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip to Knowledge Graph Query (fallback) below (marketplace-plugin path: "${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh")
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip to Knowledge Graph Query (fallback) below
 grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip to Knowledge Graph Query (fallback) below
-bash skills/_lib/arth-memory.sh scope-key                          # → owner/repo; becomes the compile_context scope_key arg
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key                          # → owner/repo; becomes the compile_context scope_key arg
 ```
 If both gates pass, call `mcp__arth-memory__compile_context` with:
 - `scope_key` — the `scope-key` output above
@@ -304,9 +304,9 @@ repo often bind the whole org. Attempted ONLY when the SAME status + health
 gates above passed, PLUS one more gate (each line trivial, same Bash-guard
 discipline):
 ```bash
-bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip team-scope query
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip team-scope query
 grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip team-scope query
-bash skills/_lib/arth-memory.sh group-id                          # must print a NON-EMPTY group id — empty → skip team-scope query silently (no team/org configured; fail-open)
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" group-id                          # must print a NON-EMPTY group id — empty → skip team-scope query silently (no team/org configured; fail-open)
 ```
 If all three pass, ALSO call `mcp__arth-memory__compile_context` with:
 - `scope_level: "team"`
@@ -322,10 +322,11 @@ tokens preserved verbatim, kept SEPARATE from `## Compiled Memory Context
 (arth-memory)` so the planner can tell repo-local decisions from cross-repo
 ones. Store as `TEAM_KG_CONTEXT`.
 
-**Knowledge Graph Query (fallback rung — supplemental; fires when arth-memory
-is absent, unhealthy, or returned nothing above):**
-
-Query the knowledge graph for relevant conventions, patterns, and domain rules:
+**Knowledge Graph Query (REQUIRED whenever `.claude/knowledge/graph/graph.jsonl`
+exists).** It is skipped only when arth-memory returned compiled context above.
+An arth-memory gate that printed anything other than `configured` (including
+"No such file") is not a reason to skip it: that is exactly the case this query
+covers. Run the block below as written, before the raw KB reads:
 
 ```bash
 KG_SCRIPT="${CLAUDE_PLUGIN_ROOT}/skills/knowledge-graph/kg-query.sh"   # plugin install: Claude Code substitutes the root at load

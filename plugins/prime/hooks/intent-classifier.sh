@@ -27,6 +27,12 @@ fi
 # Skip if user already chose a skill
 case "$PROMPT" in /*) exit 0 ;; esac
 
+# Skip background-task completion notices: not user input (see triage-router.sh)
+case "${PROMPT#"${PROMPT%%[![:space:]]*}"}" in
+    '<task-notification>'*) exit 0 ;;
+    *'[SYSTEM NOTIFICATION - NOT USER INPUT]'*'<task-notification>'*) exit 0 ;;
+esac
+
 # Skip if a goal is active — orchestrator is already inside /goal's loop
 [ -f "$PROJECT_DIR/.claude/.goals/current.json" ] && exit 0
 

@@ -47,9 +47,9 @@ rung of the 3-rung ladder (full contract: `skills/_lib/arth-memory-tier05.md`).
 Attempted ONLY when both bash gates below pass — each line is a single
 trivial command (a compound block trips the Bash guard — keep each command
 trivial):
-   bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip to Knowledge Graph (fallback) below (marketplace-plugin path: "${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh")
+   bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip to Knowledge Graph (fallback) below
    grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip to Knowledge Graph (fallback) below
-   bash skills/_lib/arth-memory.sh scope-key                          # → owner/repo; becomes the compile_context scope_key arg
+   bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key                          # → owner/repo; becomes the compile_context scope_key arg
    # If both gates pass, call mcp__arth-memory__compile_context with:
    #   scope_key = the scope-key output above
    #   task      = the same "performance {scope keywords}" string the kg-query call below uses

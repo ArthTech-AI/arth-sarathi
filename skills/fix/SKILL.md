@@ -144,9 +144,9 @@ Attempted ONLY when both bash gates below pass — each line is a single
 trivial command (a compound block trips the Bash guard — keep each command
 trivial, same discipline as the org-memory block further down):
 ```bash
-bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip to Knowledge Graph Context below (marketplace-plugin path: "${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh" — same fallback idiom as this file's usage-counter.sh call)
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip to Knowledge Graph Context below
 grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip to Knowledge Graph Context below
-bash skills/_lib/arth-memory.sh scope-key                          # → owner/repo; becomes the compile_context scope_key arg
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key                          # → owner/repo; becomes the compile_context scope_key arg
 ```
 If both gates pass, call `mcp__arth-memory__compile_context` with:
 - `scope_key` — the `scope-key` output above
@@ -163,8 +163,12 @@ On success: prepend the result under `## Compiled Memory Context
 "Consult the org memory KB" OKF read below (D3′ — same org memory; the
 compiled, cited form supersedes the raw file-read).
 
-**Knowledge Graph Context (fallback rung — supplemental; run before Tier 0-1 KB
-reads; fires when arth-memory is absent, unhealthy, or returned nothing above):**
+**Knowledge Graph Context (REQUIRED whenever `.claude/knowledge/graph/graph.jsonl`
+exists — run it before the Tier 0-1 KB reads, for every bug, including a
+one-line fix).** It is skipped only when arth-memory returned compiled context
+above. An arth-memory gate that printed anything other than `configured`
+(including "No such file") is not a reason to skip it: that is exactly the case
+this query covers. Run the block below as written:
 ```bash
 KG_SCRIPT="${CLAUDE_PLUGIN_ROOT}/skills/knowledge-graph/kg-query.sh"   # plugin install: Claude Code substitutes the root at load
 [ -f "$KG_SCRIPT" ] || KG_SCRIPT=".claude/skills/knowledge-graph/kg-query.sh"   # symlink install
@@ -178,6 +182,8 @@ fi
 ```
 Rules:
 - If `kg-query.sh` does not exist: skip silently, proceed normally
+- Record whether it ran: the post-fix checklist's `kg-write` item and the
+  report must not claim knowledge-graph use when this block did not run
 - If exit 0 and `$kg_result` is non-empty: prepend graph output as supplemental context BEFORE Tier 1 reads
 - If exit 3 (stale), exit 1 (error), or empty output: skip graph output entirely
 - ALWAYS proceed with the Tier 0-1 KB reads below regardless of graph output
@@ -1718,6 +1724,11 @@ echo "- Prevention: {test_type}" >> .claude/qa-knowledge/bug-patterns.md
 - Incident → already created above → also write to KG:
   + `kg-write.sh domain "incident: {slug} — {root_cause}" "fix"`
 
+The bug-pattern write is REQUIRED on every fix, because the bug-pattern
+append above always runs. Run this block at least once, with
+`{type}` = `domain` and `{one-line summary}` = `bug pattern: {root_cause_pattern} in {area}`;
+run it again for each other item above that applies. Mark `kg-write ✓` in the
+post-fix checklist only when it ran:
 ```bash
 KG_WRITE="${CLAUDE_PLUGIN_ROOT}/skills/knowledge-graph/kg-write.sh"   # plugin install: Claude Code substitutes the root at load
 [ -f "$KG_WRITE" ] || KG_WRITE=".claude/skills/knowledge-graph/kg-write.sh"   # symlink install

@@ -1,7 +1,7 @@
 # Troubleshooting
 
 <!-- version-stamp:start -->
-Tested on Arth Sarathi 1.0.1 (commit 320e9cef) with Claude Code 2.1.154 or later, on 2026-11-29.
+Tested on Arth Sarathi 1.0.2 (commit eaede405) with Claude Code 2.1.154 or later, on 2026-12-01.
 <!-- version-stamp:end -->
 
 **What you'll get:** a fix for each step of these pages that can go wrong. Each entry gives what you see, why, and what to do. **Time:** a minute per entry.
@@ -58,9 +58,9 @@ If your problem is not here, ask `/arth-help <your question>` in Claude Code, or
 
 **You see:** `✗ Uncommitted changes present — commit, stash, or discard before /fix`, or a message that it cannot sync with `origin`.
 
-**Why:** `/fix` starts from a clean, up-to-date tree so that the change it makes is the only change. On the first session start in a project, the plugin adds a block to `.gitignore` and `CLAUDE.md`, and if those files are tracked, the tree is no longer clean.
+**Why:** `/fix` starts from a clean, up-to-date tree so that the change it makes is the only change. The plugin's first start never changes a file git tracks (its ignore lines go to `.git/info/exclude`), so the changes are your own work, or a `CLAUDE.md` block you added by hand.
 
-**Do:** commit or stash your changes (`git add CLAUDE.md .gitignore && git commit -m "Add Arth Sarathi project files"`), then run `/fix` again. If the project has no `origin` remote, add one, as in [step 3](install-and-first-fix.md#step-3-make-a-sample-project-with-a-bug).
+**Do:** commit or stash your changes (for example `git add CLAUDE.md && git commit -m "Add Arth Sarathi project files"`), then run `/fix` again. If the project has no `origin` remote, add one, as in [step 3](install-and-first-fix.md#step-3-make-a-sample-project-with-a-bug).
 
 ### The test still fails after /fix
 

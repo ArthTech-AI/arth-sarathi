@@ -330,9 +330,9 @@ Gated identically to the Tier 0.5 blocks elsewhere in the toolkit (each line bel
 is one trivial command — a compound block trips the Bash guard):
 
 ```bash
-bash skills/_lib/arth-memory.sh status                            # must print "configured" — anything else → skip this step entirely (marketplace-plugin fallback: "${CLAUDE_PLUGIN_ROOT}/skills/_lib/arth-memory.sh")
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" status                            # must print "configured" — anything else → skip this step entirely
 grep -m1 '^ARTH_MEMORY_HEALTH=' .claude/.arth-memory.env 2>/dev/null   # must be ARTH_MEMORY_HEALTH=ok — anything else (or missing file) → skip this step entirely
-bash skills/_lib/arth-memory.sh scope-key                          # → owner/repo; becomes the constraint_check scope_key arg
+bash "$(echo "${CLAUDE_PLUGIN_ROOT}" | sed 's|^$|.claude|')/skills/_lib/arth-memory.sh" scope-key                          # → owner/repo; becomes the constraint_check scope_key arg
 ```
 
 If both gates pass, derive the change descriptor:
